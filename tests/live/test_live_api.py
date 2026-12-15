@@ -195,3 +195,50 @@ def test_no_undocumented_fields(path, url):
     found: list[str] = []
     _undocumented(response.json(), schema, "$", found)
     assert not found, "fields missing from the spec:\n" + "\n".join(sorted(set(found)))
+
+
+# Sort fields to check in both directions, with how to read the sort key
+# from one item of `data`.
+SORT_CHECKS = {
+    "/api/v1/countries": {
+        "code": lambda item: item["attributes"]["code"],
+        "name": lambda item: item["attributes"]["name"],
+    },
+    "/api/v1/jurisdictions": {
+        "code": lambda item: item["attributes"]["code"],
+        "name": lambda item: item["attributes"]["name"] or "",
+    },
+    "/api/v1/lei-records": {
+        "entity.legalName": lambda item: item["attributes"]["entity"]["legalName"]["name"],
+    },
+}
+
+
+def _sort_cases():
+    for path, fields in SORT_CHECKS.items():
+        for field in fields:
+            yield pytest.param(path, field, id=f"{path} {field}")
+
+
+@pytest.mark.parametrize("path,field", list(_sort_cases()))
+def test_sort_both_directions(path, field):
+    """`sort=<field>` and `sort=-<field>` are accepted, documented, and give
+    opposite orders."""
+    sort_param = next(
+        _resolve(p) for p in spec()["paths"][path]["get"]["parameters"] if _resolve(p).get("name") == "sort"
+    )
+    enum = (sort_param.get("schema") or {}).get("enum")
+    key = SORT_CHECKS[path][field]
+    firsts = {}
+    for value in (field, f"-{field}"):
+        if enum is not None:
+            assert value in enum, f"{value} is not in the sort enum {enum}"
+        query = {"sort": value, "page[size]": "5"}
+        if path == "/api/v1/lei-records":
+            query["filter[entity.legalAddress.country]"] = "LI"
+        response = fetch(f"{BASE_URL}{path}?{urlencode(query)}")
+        assert response.status_code == 200, response.text[:300]
+        data = response.json()["data"]
+        assert len(data) >= 2
+        firsts[value] = key(data[0])
+    assert firsts[field] != firsts[f"-{field}"], f"same first item in both directions: {firsts}"
