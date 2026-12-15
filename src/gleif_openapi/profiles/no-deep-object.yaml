@@ -1,0 +1,6 @@
+# For code generators that handle `style: deepObject` poorly. page[size] and
+# page[number] stay separate parameters, and filters are not defined as
+# parameters (they need deepObject).
+description: All fixes except the deepObject parameters, for code generators that handle deepObject poorly.
+extends: default
+disable: ["category:style", filter-other-endpoints]

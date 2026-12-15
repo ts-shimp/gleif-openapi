@@ -1,0 +1,4 @@
+# Only fixes for obvious errors. The layout stays as close to upstream as
+# possible, which keeps diffs against the original small.
+description: Only fixes for obvious errors; otherwise as close to upstream as possible.
+enable: ["category:correctness"]

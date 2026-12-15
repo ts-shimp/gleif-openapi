@@ -1,0 +1,38 @@
+"""All fixes. Importing this package registers them.
+
+The order of ``ORDER`` is the order in which fixes run. Some fixes look at
+what earlier ones produced (for example ``error-responses`` adds a 400
+response to every operation that has query parameters, so it runs after
+every fix that adds parameters).
+"""
+
+from . import completeness, correctness, parameters, structure, validation, version  # noqa: F401
+
+ORDER = [
+    # correctness
+    "export-path-typo",
+    "default-response-to-200",
+    "isins-response",
+    "vnd-api-content-type",
+    "export-content-types",
+    # completeness of response schemas
+    "lei-record-attributes",
+    "entity-fields",
+    "lei-record-relationships",
+    # validation
+    "id-path-patterns",
+    "export-format-enum",
+    "completion-params",
+    # parameters
+    "page-deep-object",
+    "pagination-other-endpoints",
+    "filter-deep-object",
+    "filter-other-endpoints",
+    "sort-params",
+    # structure
+    "shared-id-parameters",
+    "error-responses",
+    "dedupe-schemas",
+    # version
+    "openapi-3-0-3",
+]

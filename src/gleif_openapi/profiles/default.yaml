@@ -1,0 +1,3 @@
+# Every fix. This is what dist/openapi.yaml is built with.
+description: All fixes.
+enable: [all]
