@@ -8772,12 +8772,9 @@ paths:
           type: integer
       - name: sort
         in: query
-        description: Field to sort by. Only `code` / `name` were verified to work.
+        description: 'Field to sort by: `code` or `name`. Prefix with `-` for descending order.'
         schema:
-          type: string
-          enum:
-          - code
-          - name
+          $ref: '#/components/schemas/CountriesSchema'
         example: name
       operationId: listCountries
   /api/v1/countries/{id}:
@@ -9658,12 +9655,9 @@ paths:
           type: integer
       - name: sort
         in: query
-        description: Field to sort by. Only `code` / `name` were verified to work.
+        description: 'Field to sort by: `code` or `name`. Prefix with `-` for descending order.'
         schema:
-          type: string
-          enum:
-          - code
-          - name
+          $ref: '#/components/schemas/CountriesSchema'
         example: name
       operationId: listJurisdictions
   /api/v1/jurisdictions/{id}:
@@ -11395,6 +11389,13 @@ components:
             self:
               type: string
               format: uri
+    CountriesSchema:
+      type: string
+      enum:
+      - code
+      - name
+      - -code
+      - -name
     AttributesItems:
       type: object
       properties:

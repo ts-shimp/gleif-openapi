@@ -1,7 +1,8 @@
 name: Weekly upstream check
 
 # Every Monday at 00:00 UTC (09:00 JST), on demand, and when the spec or the
-# checks change on main.
+# checks change on main or in a pull request. Pull requests only run the live
+# contract tests.
 on:
   schedule:
     - cron: "0 0 * * 1"
@@ -13,6 +14,11 @@ on:
       - dist/**
       - tests/live/**
       - scripts/check_upstream.py
+  pull_request:
+    paths:
+      - .github/workflows/weekly.yml
+      - dist/**
+      - tests/live/**
 
 jobs:
   live-contract:
@@ -40,10 +46,10 @@ jobs:
       # Pushes that change the checks print the responses into the log, for
       # people (and agents) who cannot download artifacts.
       - name: Print the responses
-        if: always() && github.event_name == 'push'
+        if: always() && github.event_name != 'schedule'
         run: for f in live-responses/*.json; do echo "=== $f"; cat "$f"; echo; done
       - name: Open or update an issue on failure
-        if: failure()
+        if: failure() && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,6 +66,7 @@ jobs:
 
   upstream-docs:
     name: Check GLEIF's documentation for changes
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

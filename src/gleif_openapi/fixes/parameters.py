@@ -257,7 +257,9 @@ SORT_FIELDS = {
 )
 def sort_params(spec, ctx):
     """Sorting is described only in prose upstream. It works on these three
-    endpoints; prefix a field with `-` for descending order."""
+    endpoints. A field sorts in ascending order; prefixed with `-` it sorts
+    in descending order, as in JSON:API. On countries and jurisdictions the
+    accepted values are listed as an enum, both directions included."""
     spec["paths"]["/api/v1/lei-records"]["get"].setdefault("parameters", []).append(
         {
             "name": "sort",
@@ -272,10 +274,10 @@ def sort_params(spec, ctx):
             {
                 "name": "sort",
                 "in": "query",
-                "description": "Field to sort by. Only "
-                + " / ".join(f"`{f}`" for f in fields)
-                + " were verified to work.",
-                "schema": {"type": "string", "enum": fields},
+                "description": "Field to sort by: "
+                + " or ".join(f"`{f}`" for f in fields)
+                + ". Prefix with `-` for descending order.",
+                "schema": {"type": "string", "enum": fields + [f"-{f}" for f in fields]},
                 "example": fields[-1],
             }
         )
