@@ -6,7 +6,7 @@ response to every operation that has query parameters, so it runs after
 every fix that adds parameters).
 """
 
-from . import completeness, correctness, parameters, structure, validation, version  # noqa: F401
+from . import codegen, completeness, correctness, parameters, structure, validation, version  # noqa: F401
 
 ORDER = [
     # correctness
@@ -40,6 +40,9 @@ ORDER = [
     "shared-id-parameters",
     "error-responses",
     "dedupe-schemas",
+    # codegen
+    "operation-ids",
+    "single-tags",
     # version
     "openapi-3-0-3",
 ]

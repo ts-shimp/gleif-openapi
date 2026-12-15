@@ -20,6 +20,7 @@ CATEGORIES = {
     "validation": "enum / pattern / minimum / maximum constraints on parameters.",
     "style": "Parameter serialization changes (deepObject for page[] and filter[]).",
     "structure": "Refactoring that moves duplicated definitions into components and $ref.",
+    "codegen": "Names that code generators use: operationId and tags.",
     "version": "OpenAPI version handling.",
 }
 

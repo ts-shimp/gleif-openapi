@@ -33,6 +33,8 @@ Enable or disable any of them with a profile; see the README.
 | [`shared-id-parameters`](#shared-id-parameters) | structure | Define the `{id}` path parameter once per resource in `components/parameters`. | ✓ |  | ✓ |
 | [`error-responses`](#error-responses) | completeness | Add the 400 and 404 error responses observed on the live API. | ✓ |  | ✓ |
 | [`dedupe-schemas`](#dedupe-schemas) | structure | Move identical inline schemas into `components/schemas` and reference them with `$ref`. | ✓ |  | ✓ |
+| [`operation-ids`](#operation-ids) | codegen | Give every operation an `operationId` such as `getLeiRecord` or `listDirectChildren`. | ✓ |  | ✓ |
+| [`single-tags`](#single-tags) | codegen | Keep one tag per operation (its resource) and declare the tags at the top level. | ✓ |  | ✓ |
 | [`openapi-3-0-3`](#openapi-3-0-3) | version | Declare OpenAPI 3.0.3 (the latest 3.0 patch release) instead of 3.0.0. | ✓ |  | ✓ |
 
 ## Categories
@@ -42,6 +44,7 @@ Enable or disable any of them with a profile; see the README.
 - **validation**: enum / pattern / minimum / maximum constraints on parameters.
 - **style**: Parameter serialization changes (deepObject for page[] and filter[]).
 - **structure**: Refactoring that moves duplicated definitions into components and $ref.
+- **codegen**: Names that code generators use: operationId and tags.
 - **version**: OpenAPI version handling.
 
 ## export-path-typo
@@ -397,6 +400,36 @@ shapes (`Address`, `PaginationMeta`, ...) or from where the schema is
 used.
 
 Source: [`src/gleif_openapi/fixes/structure.py`](../src/gleif_openapi/fixes/structure.py)
+
+## operation-ids
+
+*Category: codegen*
+
+Give every operation an `operationId` such as `getLeiRecord` or `listDirectChildren`.
+
+Upstream has no `operationId`, so code generators invent method names
+from the path and method (`apiV1LeiRecordsIdDirectChildrenGet` and the
+like), and MCP or LLM tool generators get no usable tool names. The IDs
+are listed explicitly so that they stay stable: `list...` for
+collections, `get...` for single resources.
+
+Source: [`src/gleif_openapi/fixes/codegen.py`](../src/gleif_openapi/fixes/codegen.py)
+
+## single-tags
+
+*Category: codegen*
+
+Keep one tag per operation (its resource) and declare the tags at the top level.
+
+Upstream gives LEI record operations two or three tags, taken from the
+folders of the Postman collection (for example `lei-records`,
+`Level 2 (Relationship) Information` and `Parents`). Most code
+generators create one API class per tag and put the operation in every
+one of them, so the same method appears in up to three classes. Only
+the first tag, the resource, is kept, and all tags are declared in the
+top-level `tags` list.
+
+Source: [`src/gleif_openapi/fixes/codegen.py`](../src/gleif_openapi/fixes/codegen.py)
 
 ## openapi-3-0-3
 
