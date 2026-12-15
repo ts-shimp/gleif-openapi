@@ -15,10 +15,15 @@ ORDER = [
     "isins-response",
     "vnd-api-content-type",
     "export-content-types",
+    "bogus-formats",
     # completeness of response schemas
+    "unify-lei-records",
     "lei-record-attributes",
     "entity-fields",
     "lei-record-relationships",
+    "entity-other-names",
+    "nullable-attributes",
+    "resource-attributes",
     # validation
     "id-path-patterns",
     "export-format-enum",
@@ -29,6 +34,7 @@ ORDER = [
     "filter-deep-object",
     "filter-other-endpoints",
     "sort-params",
+    "jsonapi-meta-and-links",
     # structure
     "shared-id-parameters",
     "error-responses",

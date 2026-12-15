@@ -12,18 +12,24 @@ Enable or disable any of them with a profile; see the README.
 | [`isins-response`](#isins-response) | correctness | Define the empty `responses` of `GET /api/v1/lei-records/{id}/isins`. | ✓ | ✓ | ✓ |
 | [`vnd-api-content-type`](#vnd-api-content-type) | correctness | Declare `application/vnd.api+json`, which the server actually returns, instead of `application/json`. | ✓ | ✓ | ✓ |
 | [`export-content-types`](#export-content-types) | correctness | Describe the content types returned by the export endpoint. | ✓ | ✓ | ✓ |
-| [`lei-record-attributes`](#lei-record-attributes) | completeness | Add `mic`, `ocid`, `qcc`, `gem`, `spglobal` and `conformityFlag` to LEI record attributes. | ✓ |  | ✓ |
+| [`bogus-formats`](#bogus-formats) | correctness | Remove the formats `utc-millisec`, `color` and `style` that upstream put on ordinary strings. | ✓ | ✓ | ✓ |
+| [`unify-lei-records`](#unify-lei-records) | completeness | Describe LEI records the same way everywhere, as the union of upstream's variants. | ✓ |  | ✓ |
+| [`lei-record-attributes`](#lei-record-attributes) | completeness | Add `mic`, `ocid`, `qcc`, `gem`, `spglobal`, `permid`, `openSupplyHub` and `conformityFlag` to LEI record attributes. | ✓ |  | ✓ |
 | [`entity-fields`](#entity-fields) | completeness | Add `creationDate`, `subCategory`, `successorEntities` and `eventGroups` to `entity`. | ✓ |  | ✓ |
 | [`lei-record-relationships`](#lei-record-relationships) | completeness | Add the fund, branch, successor and other relationship links of LEI records. | ✓ |  | ✓ |
+| [`entity-other-names`](#entity-other-names) | completeness | Describe the items of `entity.otherNames` and `entity.transliteratedOtherNames`. | ✓ |  | ✓ |
+| [`nullable-attributes`](#nullable-attributes) | correctness | Mark attributes nullable where the live API returns `null` (for example `jurisdictions.name`). | ✓ | ✓ | ✓ |
+| [`resource-attributes`](#resource-attributes) | completeness | Add attributes and relationships missing from fields, regions and LEI issuers. | ✓ |  | ✓ |
 | [`id-path-patterns`](#id-path-patterns) | validation | Add a `pattern` to every `{id}` path parameter (LEI, country code, RA code, ...). | ✓ |  | ✓ |
 | [`export-format-enum`](#export-format-enum) | validation | Restrict the export `format` path parameter to `csv`, `xlsx`, `json` and `xml`. | ✓ |  | ✓ |
 | [`completion-params`](#completion-params) | validation | Make `field` and `q` of the completion endpoints required, with an enum for `field`. | ✓ |  | ✓ |
 | [`page-deep-object`](#page-deep-object) | style | Merge `page[size]` and `page[number]` into one `page` parameter with `style: deepObject`. | ✓ |  |  |
-| [`pagination-other-endpoints`](#pagination-other-endpoints) | completeness | Add pagination to nine list endpoints where the live API supports it. | ✓ |  | ✓ |
+| [`pagination-other-endpoints`](#pagination-other-endpoints) | completeness | Add pagination to ten list endpoints where the live API supports it. | ✓ |  | ✓ |
 | [`filter-deep-object`](#filter-deep-object) | style | Define `filter[...]` of `/api/v1/lei-records` as one `filter` parameter with `style: deepObject`. | ✓ |  |  |
 | [`filter-other-endpoints`](#filter-other-endpoints) | completeness | Add `filter` to five more endpoints where filtering was verified on the live API. | ✓ |  |  |
 | [`sort-params`](#sort-params) | completeness | Add the `sort` parameter to `/api/v1/lei-records`, `/api/v1/countries` and `/api/v1/jurisdictions`. | ✓ |  | ✓ |
-| [`shared-id-parameters`](#shared-id-parameters) | structure | Move the `{id}` path parameters into `components/parameters`, one per ID format. | ✓ |  | ✓ |
+| [`jsonapi-meta-and-links`](#jsonapi-meta-and-links) | completeness | Add the top-level `meta` (golden copy date, pagination) and pagination `links` the API returns. | ✓ |  | ✓ |
+| [`shared-id-parameters`](#shared-id-parameters) | structure | Define the `{id}` path parameter once per resource in `components/parameters`. | ✓ |  | ✓ |
 | [`error-responses`](#error-responses) | completeness | Add the 400 and 404 error responses observed on the live API. | ✓ |  | ✓ |
 | [`dedupe-schemas`](#dedupe-schemas) | structure | Move identical inline schemas into `components/schemas` and reference them with `$ref`. | ✓ |  | ✓ |
 | [`openapi-3-0-3`](#openapi-3-0-3) | version | Declare OpenAPI 3.0.3 (the latest 3.0 patch release) instead of 3.0.0. | ✓ |  | ✓ |
@@ -99,11 +105,41 @@ media type depends on the `format` path parameter.
 
 Source: [`src/gleif_openapi/fixes/correctness.py`](../src/gleif_openapi/fixes/correctness.py)
 
+## bogus-formats
+
+*Category: correctness*
+
+Remove the formats `utc-millisec`, `color` and `style` that upstream put on ordinary strings.
+
+Upstream's schemas were inferred from example values, and the tool that
+did it guessed formats from what the strings looked like: postal codes
+and registration numbers became `utc-millisec` (a timestamp), others
+`color` or `style`. These are wrong and make validators and code
+generators misread the fields.
+
+Source: [`src/gleif_openapi/fixes/correctness.py`](../src/gleif_openapi/fixes/correctness.py)
+
+## unify-lei-records
+
+*Category: completeness*
+
+Describe LEI records the same way everywhere, as the union of upstream's variants.
+
+Upstream derives each response schema from one example, so the LEI
+record looks different on every endpoint: `registration.validatedAs`
+exists in some places only, `legalForm.other` is nullable in some places
+only, `direct-parent` has different links, and so on. Every LEI record
+`attributes` and `relationships` schema is replaced with the union of all
+of them. Besides fixing many validation errors on live responses, this
+lets `dedupe-schemas` turn them into one `LeiRecord` schema.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
 ## lei-record-attributes
 
 *Category: completeness*
 
-Add `mic`, `ocid`, `qcc`, `gem`, `spglobal` and `conformityFlag` to LEI record attributes.
+Add `mic`, `ocid`, `qcc`, `gem`, `spglobal`, `permid`, `openSupplyHub` and `conformityFlag` to LEI record attributes.
 
 These attributes appear in every LEI record returned by the live API
 but are not described upstream. They are nullable.
@@ -131,6 +167,47 @@ Relationship links listed in GLEIF's change log (fund relationships from
 RR CDF 3.1, international branches from RR CDF 2.1, successors, ...). A
 link only appears when the record has that relationship, so none is
 required.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
+## entity-other-names
+
+*Category: completeness*
+  
+*Requires: `unify-lei-records`*
+
+Describe the items of `entity.otherNames` and `entity.transliteratedOtherNames`.
+
+Upstream's examples have empty `otherNames` arrays, so the item schema
+is empty or lacks `language`. Live records contain objects with `name`,
+`language` and `type`.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
+## nullable-attributes
+
+*Category: correctness*
+
+Mark attributes nullable where the live API returns `null` (for example `jurisdictions.name`).
+
+Upstream marks a field nullable only when its example was `null`.
+These attributes are `null` on some live records, so clients that
+validate responses, or generate non-optional types, break on them.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
+## resource-attributes
+
+*Category: completeness*
+
+Add attributes and relationships missing from fields, regions and LEI issuers.
+
+Seen on the live API but missing upstream:
+
+- fields: `jsonPath` and `xpath`, where the field is found in the JSON
+  and XML formats (`null` for some fields);
+- regions: `names`, the region's names in local languages;
+- LEI issuers: the `fundJurisdictions` relationship.
 
 Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
 
@@ -191,7 +268,7 @@ Source: [`src/gleif_openapi/fixes/parameters.py`](../src/gleif_openapi/fixes/par
 
 *Category: completeness*
 
-Add pagination to nine list endpoints where the live API supports it.
+Add pagination to ten list endpoints where the live API supports it.
 
 Upstream documents `page[size]` / `page[number]` only on
 `/api/v1/lei-records`, but sending `page[size]=3` to the other list
@@ -238,14 +315,39 @@ endpoints; prefix a field with `-` for descending order.
 
 Source: [`src/gleif_openapi/fixes/parameters.py`](../src/gleif_openapi/fixes/parameters.py)
 
+## jsonapi-meta-and-links
+
+*Category: completeness*
+
+Add the top-level `meta` (golden copy date, pagination) and pagination `links` the API returns.
+
+Upstream misses parts of the JSON:API document around `data`:
+
+- LEI record endpoints return `meta.goldenCopy.publishDate`, the date of
+  the Golden Copy the data comes from;
+- pagination `links` contain only the keys that happened to be in the
+  example (`next` is often missing), and some list responses have no
+  `links` at all;
+- `meta.pagination.from` and `to` are `null` when the result is empty.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
 ## shared-id-parameters
 
 *Category: structure*
 
-Move the `{id}` path parameters into `components/parameters`, one per ID format.
+Define the `{id}` path parameter once per resource in `components/parameters`.
 
-Upstream repeats the `id` path parameter on every path. Parameters with
-the same schema are defined once and referenced with `$ref`.
+Upstream repeats the `id` path parameter on every path. There is now
+one parameter per resource (`LeiRecordId`, `LeiIssuerId`, `CountryId`,
+...), defined once in `components/parameters` and referenced with `$ref`.
+It takes its description and example from the first path that uses it,
+normally `/api/v1/<resource>/{id}`.
+
+Upstream gives sub-resource paths such as
+`/api/v1/lei-records/{id}/direct-parent` their own example, an LEI that
+has such a parent. A `$ref` cannot carry a different example per path,
+so those examples are lost; disable this fix to keep them.
 
 Source: [`src/gleif_openapi/fixes/structure.py`](../src/gleif_openapi/fixes/structure.py)
 
@@ -259,8 +361,9 @@ Upstream defines no error responses. On the live API:
 
 - every invalid query parameter returns 400 with a JSON:API style
   `{"errors": [...]}` body;
-- an unknown or malformed identifier in the path returns 404 with the
-  plain-text body `404 Not Found`.
+- an identifier that does not exist returns 404 with the same JSON:API
+  error body; some malformed paths return the plain-text body
+  `404 Not Found` instead.
 
 Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
 

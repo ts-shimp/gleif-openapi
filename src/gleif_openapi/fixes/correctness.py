@@ -205,3 +205,31 @@ def export_content_types(spec, ctx):
             "application/vnd.gleif-gc.v1+json": copy.deepcopy(binary),
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": copy.deepcopy(binary),
         }
+
+
+BOGUS_FORMATS = {"color", "style", "utc-millisec"}
+
+
+@fix(
+    "bogus-formats",
+    category="correctness",
+    summary="Remove the formats `utc-millisec`, `color` and `style` that upstream put on ordinary strings.",
+)
+def bogus_formats(spec, ctx):
+    """Upstream's schemas were inferred from example values, and the tool that
+    did it guessed formats from what the strings looked like: postal codes
+    and registration numbers became `utc-millisec` (a timestamp), others
+    `color` or `style`. These are wrong and make validators and code
+    generators misread the fields."""
+
+    def visit(node):
+        if isinstance(node, dict):
+            if node.get("format") in BOGUS_FORMATS:
+                del node["format"]
+            for value in node.values():
+                visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+
+    visit(spec["paths"])

@@ -8,9 +8,14 @@
 #   - isins-response
 #   - vnd-api-content-type
 #   - export-content-types
+#   - bogus-formats
+#   - unify-lei-records
 #   - lei-record-attributes
 #   - entity-fields
 #   - lei-record-relationships
+#   - entity-other-names
+#   - nullable-attributes
+#   - resource-attributes
 #   - id-path-patterns
 #   - export-format-enum
 #   - completion-params
@@ -19,6 +24,7 @@
 #   - filter-deep-object
 #   - filter-other-endpoints
 #   - sort-params
+#   - jsonapi-meta-and-links
 #   - shared-id-parameters
 #   - error-responses
 #   - dedupe-schemas
@@ -304,217 +310,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          lei:
-                            type: string
-                          entity:
-                            $ref: '#/components/schemas/LeiRecordsEntity'
-                          registration:
-                            type: object
-                            properties:
-                              initialRegistrationDate:
-                                type: string
-                                format: date-time
-                              lastUpdateDate:
-                                type: string
-                                format: date-time
-                              status:
-                                type: string
-                              nextRenewalDate:
-                                type: string
-                                format: date-time
-                              managingLou:
-                                type: string
-                              corroborationLevel:
-                                type: string
-                              validatedAt:
-                                $ref: '#/components/schemas/AuthorityReference'
-                              validatedAs:
-                                type: string
-                              otherValidationAuthorities:
-                                type: array
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems3'
-                          bic:
-                            type: array
-                            items:
-                              type: string
-                          mic:
-                            type: string
-                            nullable: true
-                            description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                              API but missing from the upstream spec.
-                          ocid:
-                            type: string
-                            nullable: true
-                            description: OpenCorporates ID. Returned by the live API but missing from
-                              the upstream spec.
-                          qcc:
-                            type: string
-                            nullable: true
-                            description: Qichacha (QCC) company ID. Returned by the live API but missing
-                              from the upstream spec.
-                          gem:
-                            type: string
-                            nullable: true
-                            description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                              missing from the upstream spec.
-                          spglobal:
-                            type: array
-                            nullable: true
-                            items:
-                              type: string
-                            description: S&P Global company IDs. Returned by the live API but missing
-                              from the upstream spec.
-                          conformityFlag:
-                            type: string
-                            nullable: true
-                            description: Whether the record conforms to the current LEI data quality rules
-                              (Common Data File format). Returned by the live API but missing from the
-                              upstream spec.
-                      relationships:
-                        type: object
-                        properties:
-                          managing-lou:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          lei-issuer:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          direct-parent:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          ultimate-parent:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          direct-children:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          isins:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          ultimate-children:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          associated-entity:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          successor-entity:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          successor-entities:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          field-modifications:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          fund-manager:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          managed-funds:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          umbrella-fund:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          sub-funds:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          master-fund:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          feeder-funds:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          head-office:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          branches:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema'
               example:
                 data:
                   type: lei-records
@@ -612,9 +408,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/529900W18LQJJN6SJ336
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -627,7 +431,7 @@ paths:
 
          - URLs to retrieve the associated Level 2 (relationship) Data, where available, will be found within 'links' in the response body.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records:
     get:
       summary: All LEI Records
@@ -652,160 +456,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            lei:
-                              type: string
-                            entity:
-                              type: object
-                              properties:
-                                legalName:
-                                  $ref: '#/components/schemas/LocalizedName'
-                                otherNames:
-                                  type: array
-                                  items: {}
-                                transliteratedOtherNames:
-                                  type: array
-                                  items: {}
-                                legalAddress:
-                                  $ref: '#/components/schemas/Address2'
-                                headquartersAddress:
-                                  $ref: '#/components/schemas/Address2'
-                                registeredAt:
-                                  $ref: '#/components/schemas/AuthorityReference'
-                                registeredAs:
-                                  type: string
-                                  format: utc-millisec
-                                jurisdiction:
-                                  type: string
-                                category:
-                                  nullable: true
-                                legalForm:
-                                  $ref: '#/components/schemas/AuthorityReference'
-                                associatedEntity:
-                                  $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                                status:
-                                  type: string
-                                expiration:
-                                  $ref: '#/components/schemas/LeiRecordsExpiration'
-                                successorEntity:
-                                  $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                                otherAddresses:
-                                  type: array
-                                  items: {}
-                                creationDate:
-                                  type: string
-                                  format: date-time
-                                  nullable: true
-                                  description: Date the legal entity was created. Listed in GLEIF's "GLEIF
-                                    API Changes" document but missing from the upstream spec.
-                                subCategory:
-                                  type: string
-                                  nullable: true
-                                  description: Sub-category of the legal entity. Listed in GLEIF's "GLEIF
-                                    API Changes" document but missing from the upstream spec.
-                                successorEntities:
-                                  type: array
-                                  description: Successor entities. Added to support more than one successor;
-                                    the singular `successorEntity` is kept for backward compatibility
-                                    and holds the first successor. Listed in GLEIF's "GLEIF API Changes"
-                                    document but missing from the upstream spec.
-                                  items:
-                                    $ref: '#/components/schemas/LeiRecordsItems'
-                                eventGroups:
-                                  type: array
-                                  description: Legal entity events (mergers, name changes, ...) grouped
-                                    by the `group_id` of `lei:LegalEntityEvent` in the CDF XML. Listed
-                                    in GLEIF's "GLEIF API Changes" document but missing from the upstream
-                                    spec.
-                                  items:
-                                    $ref: '#/components/schemas/LeiRecordsItems2'
-                            registration:
-                              type: object
-                              properties:
-                                initialRegistrationDate:
-                                  type: string
-                                  format: date-time
-                                lastUpdateDate:
-                                  type: string
-                                  format: date-time
-                                status:
-                                  type: string
-                                nextRenewalDate:
-                                  type: string
-                                  format: date-time
-                                managingLou:
-                                  type: string
-                                corroborationLevel:
-                                  type: string
-                                validatedAt:
-                                  $ref: '#/components/schemas/AuthorityReference2'
-                                otherValidationAuthorities:
-                                  type: array
-                                  items:
-                                    $ref: '#/components/schemas/LeiRecordsItems3'
-                            bic:
-                              nullable: true
-                            mic:
-                              type: string
-                              nullable: true
-                              description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                                API but missing from the upstream spec.
-                            ocid:
-                              type: string
-                              nullable: true
-                              description: OpenCorporates ID. Returned by the live API but missing from
-                                the upstream spec.
-                            qcc:
-                              type: string
-                              nullable: true
-                              description: Qichacha (QCC) company ID. Returned by the live API but missing
-                                from the upstream spec.
-                            gem:
-                              type: string
-                              nullable: true
-                              description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                                missing from the upstream spec.
-                            spglobal:
-                              type: array
-                              nullable: true
-                              items:
-                                type: string
-                              description: S&P Global company IDs. Returned by the live API but missing
-                                from the upstream spec.
-                            conformityFlag:
-                              type: string
-                              nullable: true
-                              description: Whether the record conforms to the current LEI data quality
-                                rules (Common Data File format). Returned by the live API but missing
-                                from the upstream spec.
-                        relationships:
-                          $ref: '#/components/schemas/LeiRecordsRelationships'
-                        links:
-                          type: object
-                          properties:
-                            self:
-                              type: string
-                              format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema2'
               examples:
                 2 LEI Records from the 100th Page of Results:
                   value:
@@ -2283,10 +1934,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipData'
+                $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipSchema'
               example:
                 data:
                   type: relationship-records
@@ -2328,9 +1976,17 @@ paths:
                       links:
                         related: https://api.gleif.org/api/v1/lei-records/KY37LUS27QQX7BB93L28
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -2343,7 +1999,7 @@ paths:
         financial statements for this "child" entity, based on the accounting definition of consolidation
         applying to that parent.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-parent-reporting-exception:
     get:
       summary: Direct Parent Reporting Exception(s)
@@ -2353,10 +2009,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/LeiRecordsDirectParentReportingExceptionData'
+                $ref: '#/components/schemas/LeiRecordsDirectParentReportingExceptionSchema'
               example:
                 data:
                   type: reporting-exceptions
@@ -2373,9 +2026,17 @@ paths:
                       links:
                         related: https://api.gleif.org/api/v1/lei-records/7245007V4CF0OV507N07
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -2387,7 +2048,7 @@ paths:
       description: Retrieve record indicating that the Legal Entity has declined to report a direct accounting
         consolidation parent, based on applicable accounting standards.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-parent-relationship:
     get:
       summary: Ultimate Parent Relationship(s)
@@ -2397,10 +2058,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipData'
+                $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipSchema'
               example:
                 data:
                   type: relationship-records
@@ -2442,9 +2100,17 @@ paths:
                       links:
                         related: https://api.gleif.org/api/v1/lei-records/KY37LUS27QQX7BB93L28
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -2457,7 +2123,7 @@ paths:
         financial statements for this entity, based on the accounting definition of consolidation applying
         to that parent.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-parent-reporting-exception:
     get:
       summary: Ultimate Parent Reporting Exception(s)
@@ -2467,10 +2133,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/LeiRecordsDirectParentReportingExceptionData'
+                $ref: '#/components/schemas/LeiRecordsDirectParentReportingExceptionSchema'
               example:
                 data:
                   type: reporting-exceptions
@@ -2487,9 +2150,17 @@ paths:
                       links:
                         related: https://api.gleif.org/api/v1/lei-records/5299002HNCMIUBHOMK35
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -2501,7 +2172,7 @@ paths:
       description: Retrieve record indicating that the Legal Entity has declined to report an ultimate
         accounting consolidation parent, based on applicable accounting standards.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-parent:
     get:
       summary: Ultimate Parent's LEI Record
@@ -2511,25 +2182,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        $ref: '#/components/schemas/LeiRecordsUltimateParentAttributes'
-                      relationships:
-                        $ref: '#/components/schemas/LeiRecordsUltimateParentRelationships'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema'
               example:
                 data:
                   type: lei-records
@@ -2630,9 +2283,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/6SHGI4ZSSLCXXQSBB395
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -2645,7 +2306,7 @@ paths:
         statements for this entity, based on the accounting definition of consolidation applying to that
         parent.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-parent:
     get:
       summary: Direct Parent's LEI Record
@@ -2655,252 +2316,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          lei:
-                            type: string
-                          entity:
-                            type: object
-                            properties:
-                              legalName:
-                                $ref: '#/components/schemas/LocalizedName'
-                              otherNames:
-                                type: array
-                                items: {}
-                              transliteratedOtherNames:
-                                type: array
-                                items: {}
-                              legalAddress:
-                                $ref: '#/components/schemas/Address'
-                              headquartersAddress:
-                                $ref: '#/components/schemas/Address'
-                              registeredAt:
-                                $ref: '#/components/schemas/AuthorityReference'
-                              registeredAs:
-                                type: string
-                                format: color
-                              jurisdiction:
-                                type: string
-                              category:
-                                nullable: true
-                              legalForm:
-                                $ref: '#/components/schemas/AuthorityReference3'
-                              associatedEntity:
-                                $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                              status:
-                                type: string
-                              expiration:
-                                $ref: '#/components/schemas/LeiRecordsExpiration'
-                              successorEntity:
-                                $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                              otherAddresses:
-                                type: array
-                                items: {}
-                              creationDate:
-                                type: string
-                                format: date-time
-                                nullable: true
-                                description: Date the legal entity was created. Listed in GLEIF's "GLEIF
-                                  API Changes" document but missing from the upstream spec.
-                              subCategory:
-                                type: string
-                                nullable: true
-                                description: Sub-category of the legal entity. Listed in GLEIF's "GLEIF
-                                  API Changes" document but missing from the upstream spec.
-                              successorEntities:
-                                type: array
-                                description: Successor entities. Added to support more than one successor;
-                                  the singular `successorEntity` is kept for backward compatibility and
-                                  holds the first successor. Listed in GLEIF's "GLEIF API Changes" document
-                                  but missing from the upstream spec.
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems'
-                              eventGroups:
-                                type: array
-                                description: Legal entity events (mergers, name changes, ...) grouped
-                                  by the `group_id` of `lei:LegalEntityEvent` in the CDF XML. Listed in
-                                  GLEIF's "GLEIF API Changes" document but missing from the upstream spec.
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems2'
-                          registration:
-                            $ref: '#/components/schemas/LeiRecordsDirectParentRegistration'
-                          bic:
-                            nullable: true
-                          mic:
-                            type: string
-                            nullable: true
-                            description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                              API but missing from the upstream spec.
-                          ocid:
-                            type: string
-                            nullable: true
-                            description: OpenCorporates ID. Returned by the live API but missing from
-                              the upstream spec.
-                          qcc:
-                            type: string
-                            nullable: true
-                            description: Qichacha (QCC) company ID. Returned by the live API but missing
-                              from the upstream spec.
-                          gem:
-                            type: string
-                            nullable: true
-                            description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                              missing from the upstream spec.
-                          spglobal:
-                            type: array
-                            nullable: true
-                            items:
-                              type: string
-                            description: S&P Global company IDs. Returned by the live API but missing
-                              from the upstream spec.
-                          conformityFlag:
-                            type: string
-                            nullable: true
-                            description: Whether the record conforms to the current LEI data quality rules
-                              (Common Data File format). Returned by the live API but missing from the
-                              upstream spec.
-                      relationships:
-                        type: object
-                        properties:
-                          managing-lou:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          lei-issuer:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          modifications:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          direct-parent:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          ultimate-parent:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          direct-children:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          ultimate-children:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          associated-entity:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          successor-entity:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          successor-entities:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          field-modifications:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
-                          fund-manager:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          managed-funds:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          umbrella-fund:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          sub-funds:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          master-fund:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          feeder-funds:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                          head-office:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks'
-                          branches:
-                            type: object
-                            properties:
-                              links:
-                                $ref: '#/components/schemas/LeiRecordsLinks2'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema'
               example:
                 data:
                   type: lei-records
@@ -2993,9 +2409,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/G5JPQE4HAO5OVK4GV518
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -3007,7 +2431,7 @@ paths:
       description: Retrieve closest Legal Entity preparing consolidated financial statements for this
         entity, based on the accounting definition of consolidation applying to that parent.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-child-relationships:
     get:
       summary: Ultimate Child Relationship(s)
@@ -3017,19 +2441,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipData'
+                $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsSchema'
               example:
                 meta:
                   pagination:
@@ -3531,9 +2943,17 @@ paths:
                       links:
                         related: https://api.gleif.org/api/v1/lei-records/KY37LUS27QQX7BB93L28
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -3546,7 +2966,7 @@ paths:
         consolidated in the consolidated financial statements for this entity (based on the accounting
         definition of consolidation applying to this parent).
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-child-relationships:
     get:
       summary: Direct Child Relationship(s)
@@ -3556,19 +2976,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/LeiRecordsDirectChildRelationshipsLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipData'
+                $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsSchema'
               example:
                 meta:
                   pagination:
@@ -3653,9 +3061,17 @@ paths:
                       links:
                         related: https://api.gleif.org/api/v1/lei-records/5299002HNCMIUBHOMK35
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -3668,7 +3084,7 @@ paths:
         consolidated in the consolidated financial statements for this entity (based on the accounting
         definition of consolidation applying to this parent).
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-children:
     get:
       summary: Ultimate Child(ren)
@@ -3678,199 +3094,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsLinks'
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            lei:
-                              type: string
-                            entity:
-                              $ref: '#/components/schemas/LeiRecordsEntity'
-                            registration:
-                              $ref: '#/components/schemas/LeiRecordsUltimateChildrenRegistration'
-                            bic:
-                              nullable: true
-                            mic:
-                              type: string
-                              nullable: true
-                              description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                                API but missing from the upstream spec.
-                            ocid:
-                              type: string
-                              nullable: true
-                              description: OpenCorporates ID. Returned by the live API but missing from
-                                the upstream spec.
-                            qcc:
-                              type: string
-                              nullable: true
-                              description: Qichacha (QCC) company ID. Returned by the live API but missing
-                                from the upstream spec.
-                            gem:
-                              type: string
-                              nullable: true
-                              description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                                missing from the upstream spec.
-                            spglobal:
-                              type: array
-                              nullable: true
-                              items:
-                                type: string
-                              description: S&P Global company IDs. Returned by the live API but missing
-                                from the upstream spec.
-                            conformityFlag:
-                              type: string
-                              nullable: true
-                              description: Whether the record conforms to the current LEI data quality
-                                rules (Common Data File format). Returned by the live API but missing
-                                from the upstream spec.
-                        relationships:
-                          type: object
-                          properties:
-                            managing-lou:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            lei-issuer:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            modifications:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            direct-parent:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    reporting-exception:
-                                      type: string
-                                      format: uri
-                            ultimate-parent:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            ultimate-children:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            associated-entity:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            successor-entity:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            successor-entities:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            field-modifications:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            fund-manager:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            managed-funds:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            umbrella-fund:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            sub-funds:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            master-fund:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            feeder-funds:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            head-office:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            branches:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                        links:
-                          type: object
-                          properties:
-                            self:
-                              type: string
-                              format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema2'
               example:
                 meta:
                   pagination:
@@ -3968,9 +3192,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/52990043RWX009OCKI38
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -3983,7 +3215,7 @@ paths:
         in the consolidated financial statements for this entity (based on the accounting definition of
         consolidation applying to this parent).
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-children:
     get:
       summary: Direct Child(ren)
@@ -3993,256 +3225,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/LeiRecordsDirectChildRelationshipsLinks'
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            lei:
-                              type: string
-                            entity:
-                              type: object
-                              properties:
-                                legalName:
-                                  $ref: '#/components/schemas/LocalizedName'
-                                otherNames:
-                                  type: array
-                                  items: {}
-                                transliteratedOtherNames:
-                                  type: array
-                                  items: {}
-                                legalAddress:
-                                  $ref: '#/components/schemas/Address3'
-                                headquartersAddress:
-                                  $ref: '#/components/schemas/Address3'
-                                registeredAt:
-                                  $ref: '#/components/schemas/AuthorityReference'
-                                registeredAs:
-                                  type: string
-                                jurisdiction:
-                                  type: string
-                                category:
-                                  nullable: true
-                                legalForm:
-                                  $ref: '#/components/schemas/AuthorityReference3'
-                                associatedEntity:
-                                  $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                                status:
-                                  type: string
-                                expiration:
-                                  $ref: '#/components/schemas/LeiRecordsExpiration'
-                                successorEntity:
-                                  $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                                otherAddresses:
-                                  type: array
-                                  items: {}
-                                creationDate:
-                                  type: string
-                                  format: date-time
-                                  nullable: true
-                                  description: Date the legal entity was created. Listed in GLEIF's "GLEIF
-                                    API Changes" document but missing from the upstream spec.
-                                subCategory:
-                                  type: string
-                                  nullable: true
-                                  description: Sub-category of the legal entity. Listed in GLEIF's "GLEIF
-                                    API Changes" document but missing from the upstream spec.
-                                successorEntities:
-                                  type: array
-                                  description: Successor entities. Added to support more than one successor;
-                                    the singular `successorEntity` is kept for backward compatibility
-                                    and holds the first successor. Listed in GLEIF's "GLEIF API Changes"
-                                    document but missing from the upstream spec.
-                                  items:
-                                    $ref: '#/components/schemas/LeiRecordsItems'
-                                eventGroups:
-                                  type: array
-                                  description: Legal entity events (mergers, name changes, ...) grouped
-                                    by the `group_id` of `lei:LegalEntityEvent` in the CDF XML. Listed
-                                    in GLEIF's "GLEIF API Changes" document but missing from the upstream
-                                    spec.
-                                  items:
-                                    $ref: '#/components/schemas/LeiRecordsItems2'
-                            registration:
-                              $ref: '#/components/schemas/LeiRecordsUltimateChildrenRegistration'
-                            bic:
-                              nullable: true
-                            mic:
-                              type: string
-                              nullable: true
-                              description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                                API but missing from the upstream spec.
-                            ocid:
-                              type: string
-                              nullable: true
-                              description: OpenCorporates ID. Returned by the live API but missing from
-                                the upstream spec.
-                            qcc:
-                              type: string
-                              nullable: true
-                              description: Qichacha (QCC) company ID. Returned by the live API but missing
-                                from the upstream spec.
-                            gem:
-                              type: string
-                              nullable: true
-                              description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                                missing from the upstream spec.
-                            spglobal:
-                              type: array
-                              nullable: true
-                              items:
-                                type: string
-                              description: S&P Global company IDs. Returned by the live API but missing
-                                from the upstream spec.
-                            conformityFlag:
-                              type: string
-                              nullable: true
-                              description: Whether the record conforms to the current LEI data quality
-                                rules (Common Data File format). Returned by the live API but missing
-                                from the upstream spec.
-                        relationships:
-                          type: object
-                          properties:
-                            managing-lou:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            lei-issuer:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            modifications:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            direct-parent:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            ultimate-parent:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            ultimate-children:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            associated-entity:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            successor-entity:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            successor-entities:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            field-modifications:
-                              type: object
-                              properties:
-                                links:
-                                  type: object
-                                  properties:
-                                    related:
-                                      type: string
-                                      format: uri
-                            fund-manager:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            managed-funds:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            umbrella-fund:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            sub-funds:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            master-fund:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            feeder-funds:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                            head-office:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks'
-                            branches:
-                              type: object
-                              properties:
-                                links:
-                                  $ref: '#/components/schemas/LeiRecordsLinks2'
-                        links:
-                          type: object
-                          properties:
-                            self:
-                              type: string
-                              format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema2'
               example:
                 meta:
                   pagination:
@@ -4425,9 +3408,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/529900EQ1HJCLBKYEW41
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -4439,7 +3430,7 @@ paths:
       description: |
         Retrieve LEI Records for the direct children of this legal entity.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/lei-issuer:
     get:
       summary: LEI Issuer
@@ -4478,28 +3469,27 @@ paths:
                             type: string
                           legalDomicile:
                             type: string
-                            format: style
                           accreditationDate:
                             type: string
                             format: date-time
                       relationships:
-                        type: object
-                        properties:
-                          jurisdictions:
-                            type: object
-                            properties:
-                              links:
-                                type: object
-                                properties:
-                                  related:
-                                    type: string
-                                    format: uri
+                        $ref: '#/components/schemas/LeiRecordsLeiIssuerRelationships'
                       links:
                         type: object
                         properties:
                           self:
                             type: string
                             format: uri
+                  meta:
+                    type: object
+                    properties:
+                      goldenCopy:
+                        type: object
+                        description: The GLEIF Golden Copy the data was taken from.
+                        properties:
+                          publishDate:
+                            type: string
+                            format: date-time
               example:
                 data:
                   type: lei-issuers
@@ -4531,9 +3521,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-issuers/5299000J2N45DDNE4Y28
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -4544,7 +3542,7 @@ paths:
       description: |
         Retrieve identification and descriptive data of the LEI Issuer that is responsible for administering this LEI registration.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/associated-entity:
     get:
       summary: Associated Entity (Fund Manager Legal Entity)
@@ -4554,131 +3552,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                        format: utc-millisec
-                      attributes:
-                        type: object
-                        properties:
-                          lei:
-                            type: string
-                            format: utc-millisec
-                          entity:
-                            type: object
-                            properties:
-                              legalName:
-                                $ref: '#/components/schemas/LocalizedName'
-                              otherNames:
-                                type: array
-                                items: {}
-                              transliteratedOtherNames:
-                                type: array
-                                items: {}
-                              legalAddress:
-                                $ref: '#/components/schemas/Address4'
-                              headquartersAddress:
-                                $ref: '#/components/schemas/Address4'
-                              registeredAt:
-                                $ref: '#/components/schemas/AuthorityReference'
-                              registeredAs:
-                                type: string
-                              jurisdiction:
-                                type: string
-                              category:
-                                nullable: true
-                              legalForm:
-                                $ref: '#/components/schemas/AuthorityReference'
-                              associatedEntity:
-                                $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                              status:
-                                type: string
-                              expiration:
-                                $ref: '#/components/schemas/LeiRecordsExpiration'
-                              successorEntity:
-                                $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                              otherAddresses:
-                                type: array
-                                items: {}
-                              creationDate:
-                                type: string
-                                format: date-time
-                                nullable: true
-                                description: Date the legal entity was created. Listed in GLEIF's "GLEIF
-                                  API Changes" document but missing from the upstream spec.
-                              subCategory:
-                                type: string
-                                nullable: true
-                                description: Sub-category of the legal entity. Listed in GLEIF's "GLEIF
-                                  API Changes" document but missing from the upstream spec.
-                              successorEntities:
-                                type: array
-                                description: Successor entities. Added to support more than one successor;
-                                  the singular `successorEntity` is kept for backward compatibility and
-                                  holds the first successor. Listed in GLEIF's "GLEIF API Changes" document
-                                  but missing from the upstream spec.
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems'
-                              eventGroups:
-                                type: array
-                                description: Legal entity events (mergers, name changes, ...) grouped
-                                  by the `group_id` of `lei:LegalEntityEvent` in the CDF XML. Listed in
-                                  GLEIF's "GLEIF API Changes" document but missing from the upstream spec.
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems2'
-                          registration:
-                            $ref: '#/components/schemas/LeiRecordsUltimateChildrenRegistration'
-                          bic:
-                            type: array
-                            items:
-                              type: string
-                          mic:
-                            type: string
-                            nullable: true
-                            description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                              API but missing from the upstream spec.
-                          ocid:
-                            type: string
-                            nullable: true
-                            description: OpenCorporates ID. Returned by the live API but missing from
-                              the upstream spec.
-                          qcc:
-                            type: string
-                            nullable: true
-                            description: Qichacha (QCC) company ID. Returned by the live API but missing
-                              from the upstream spec.
-                          gem:
-                            type: string
-                            nullable: true
-                            description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                              missing from the upstream spec.
-                          spglobal:
-                            type: array
-                            nullable: true
-                            items:
-                              type: string
-                            description: S&P Global company IDs. Returned by the live API but missing
-                              from the upstream spec.
-                          conformityFlag:
-                            type: string
-                            nullable: true
-                            description: Whether the record conforms to the current LEI data quality rules
-                              (Common Data File format). Returned by the live API but missing from the
-                              upstream spec.
-                      relationships:
-                        $ref: '#/components/schemas/LeiRecordsRelationships'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema'
               example:
                 data:
                   type: lei-records
@@ -4764,9 +3638,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/95980020140005337214
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -4779,7 +3661,7 @@ paths:
          - An Associated Entity response contains the one LEI Record for the fund management entity, if available.
          - If an LEI Record has no reported fund management entity, the request will return a resource not found response.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/successor-entity:
     get:
       summary: Successor Entity (Legal Entity this Registration is Replaced By)
@@ -4789,25 +3671,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        $ref: '#/components/schemas/LeiRecordsUltimateParentAttributes'
-                      relationships:
-                        $ref: '#/components/schemas/LeiRecordsRelationships'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema'
               example:
                 data:
                   type: lei-records
@@ -4897,9 +3761,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/549300CLJBQ9YSR4U689
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -4909,7 +3781,7 @@ paths:
       - Related LEI Records
       description: Retrieve Legal Entity which continues/replaces this registration.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/managing-lou:
     get:
       summary: Managing LOU (LEI Issuer)
@@ -4919,128 +3791,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          lei:
-                            type: string
-                          entity:
-                            type: object
-                            properties:
-                              legalName:
-                                $ref: '#/components/schemas/LocalizedName'
-                              otherNames:
-                                type: array
-                                items: {}
-                              transliteratedOtherNames:
-                                type: array
-                                items: {}
-                              legalAddress:
-                                $ref: '#/components/schemas/Address5'
-                              headquartersAddress:
-                                $ref: '#/components/schemas/Address5'
-                              registeredAt:
-                                $ref: '#/components/schemas/AuthorityReference'
-                              registeredAs:
-                                type: string
-                                format: utc-millisec
-                              jurisdiction:
-                                type: string
-                              category:
-                                nullable: true
-                              legalForm:
-                                $ref: '#/components/schemas/AuthorityReference'
-                              associatedEntity:
-                                $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                              status:
-                                type: string
-                              expiration:
-                                $ref: '#/components/schemas/LeiRecordsExpiration'
-                              successorEntity:
-                                $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-                              otherAddresses:
-                                type: array
-                                items: {}
-                              creationDate:
-                                type: string
-                                format: date-time
-                                nullable: true
-                                description: Date the legal entity was created. Listed in GLEIF's "GLEIF
-                                  API Changes" document but missing from the upstream spec.
-                              subCategory:
-                                type: string
-                                nullable: true
-                                description: Sub-category of the legal entity. Listed in GLEIF's "GLEIF
-                                  API Changes" document but missing from the upstream spec.
-                              successorEntities:
-                                type: array
-                                description: Successor entities. Added to support more than one successor;
-                                  the singular `successorEntity` is kept for backward compatibility and
-                                  holds the first successor. Listed in GLEIF's "GLEIF API Changes" document
-                                  but missing from the upstream spec.
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems'
-                              eventGroups:
-                                type: array
-                                description: Legal entity events (mergers, name changes, ...) grouped
-                                  by the `group_id` of `lei:LegalEntityEvent` in the CDF XML. Listed in
-                                  GLEIF's "GLEIF API Changes" document but missing from the upstream spec.
-                                items:
-                                  $ref: '#/components/schemas/LeiRecordsItems2'
-                          registration:
-                            $ref: '#/components/schemas/LeiRecordsUltimateChildrenRegistration'
-                          bic:
-                            nullable: true
-                          mic:
-                            type: string
-                            nullable: true
-                            description: ISO 10383 Market Identifier Code (MIC). Returned by the live
-                              API but missing from the upstream spec.
-                          ocid:
-                            type: string
-                            nullable: true
-                            description: OpenCorporates ID. Returned by the live API but missing from
-                              the upstream spec.
-                          qcc:
-                            type: string
-                            nullable: true
-                            description: Qichacha (QCC) company ID. Returned by the live API but missing
-                              from the upstream spec.
-                          gem:
-                            type: string
-                            nullable: true
-                            description: Global Energy Monitor (GEM) ID. Returned by the live API but
-                              missing from the upstream spec.
-                          spglobal:
-                            type: array
-                            nullable: true
-                            items:
-                              type: string
-                            description: S&P Global company IDs. Returned by the live API but missing
-                              from the upstream spec.
-                          conformityFlag:
-                            type: string
-                            nullable: true
-                            description: Whether the record conforms to the current LEI data quality rules
-                              (Common Data File format). Returned by the live API but missing from the
-                              upstream spec.
-                      relationships:
-                        $ref: '#/components/schemas/LeiRecordsUltimateParentRelationships'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/LeiRecordsSchema'
               example:
                 data:
                   type: lei-records
@@ -5133,9 +3884,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-records/724500A93Z8V1MJK5349
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -5146,7 +3905,7 @@ paths:
       description: |
         Retrieve LEI Record for the LEI Issuer that is responsible for administering this LEI registration.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/isins:
     get:
       summary: ISINs
@@ -5160,10 +3919,7 @@ paths:
                 type: object
                 properties:
                   meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
+                    $ref: '#/components/schemas/Meta'
                   links:
                     $ref: '#/components/schemas/PaginationLinks'
                   data:
@@ -5223,9 +3979,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -5242,7 +4006,7 @@ paths:
       parameters:
       - $ref: '#/components/parameters/PageParam'
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/field-modifications:
     get:
       summary: All LEI Record field modifications
@@ -5274,7 +4038,6 @@ paths:
                               type: string
                             field:
                               type: string
-                              format: style
                             date:
                               type: string
                               format: date-time
@@ -5282,9 +4045,12 @@ paths:
                               nullable: true
                             valueNew:
                               type: string
-                              format: utc-millisec
                             context:
                               nullable: true
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
               example:
                 data:
                 - type: field-modifications
@@ -5320,10 +4086,25 @@ paths:
                     valueOld: null
                     valueNew: FULLY_CORROBORATED
                     context: null
-        '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+        '400':
+          description: Invalid query parameter (page[size] out of range, sort or filter value not allowed,
+            required parameter missing, ...).
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -5331,8 +4112,10 @@ paths:
       tags:
       - field-modifications
       description: Retrive all field modifications for an LEI
+      parameters:
+      - $ref: '#/components/parameters/PageParam'
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-issuers:
     get:
       summary: LEI Issuers
@@ -5350,7 +4133,7 @@ paths:
                       pagination:
                         $ref: '#/components/schemas/PaginationMeta'
                   links:
-                    $ref: '#/components/schemas/LeiRecordsDirectChildRelationshipsLinks'
+                    $ref: '#/components/schemas/PaginationLinks'
                   data:
                     type: array
                     items:
@@ -5879,9 +4662,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/lei-issuers/259400L3KBYEVNHEJF55
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -5891,7 +4682,7 @@ paths:
       description: |
         Retrieve one specific LEI Issuer by its identifier (the organization's LEI).
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiIssuerId'
   /api/v1/lei-issuers/{id}/jurisdictions:
     get:
       summary: LEI Issuers Jurisdiction By ID
@@ -5914,6 +4705,10 @@ paths:
                       first:
                         type: string
                         format: uri
+                      prev:
+                        type: string
+                      next:
+                        type: string
                       last:
                         type: string
                         format: uri
@@ -5959,9 +4754,17 @@ paths:
                     startDate: '2017-01-04T00:00:00+00:00'
                     endDate: null
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -5971,7 +4774,7 @@ paths:
       description: |
         Retrieve all jurisdictions for which the LEI Issuer is accredited.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/LeiIssuerId'
   /api/v1/vlei-issuers:
     get:
       summary: vLEI Issuers
@@ -5987,6 +4790,13 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/VleiIssuersItems'
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        $ref: '#/components/schemas/PaginationMeta'
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
               example:
                 data:
                 - type: vlei-issuers
@@ -6054,9 +4864,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/vlei-issuers/549300O897ZC5H7CY412
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -6072,7 +4890,7 @@ paths:
         - **website**: The website of the qualified vLEI Issuer.
         - **qualificationDate**: The date the candidate vLEI Issuer was qualified by GLEIF, officially conforming as a qualified vLEI Issuer.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam1'
+    - $ref: '#/components/parameters/VleiIssuerId'
   /api/v1/fuzzycompletions:
     get:
       summary: Fuzzy Completions (Approximate Match)
@@ -6287,7 +5105,7 @@ paths:
                       pagination:
                         $ref: '#/components/schemas/PaginationMeta'
                   links:
-                    $ref: '#/components/schemas/LeiRecordsDirectChildRelationshipsLinks'
+                    $ref: '#/components/schemas/PaginationLinks'
                   data:
                     type: array
                     items:
@@ -6316,12 +5134,17 @@ paths:
                               type: array
                               items:
                                 type: string
+                              nullable: true
                             contexts:
                               type: array
                               items:
                                 type: string
                             jsonPath:
                               nullable: true
+                            xpath:
+                              type: string
+                              nullable: true
+                              description: XPath of the field in the XML (CDF) format.
                         links:
                           type: object
                           properties:
@@ -9705,10 +8528,20 @@ paths:
                             type: array
                             items:
                               type: string
+                            nullable: true
                           contexts:
                             type: array
                             items:
                               type: string
+                          jsonPath:
+                            type: string
+                            nullable: true
+                            description: JSONPath of the field in the JSON format.
+                            example: $.entity.legalName.name
+                          xpath:
+                            type: string
+                            nullable: true
+                            description: XPath of the field in the XML (CDF) format.
                       links:
                         type: object
                         properties:
@@ -9735,9 +8568,17 @@ paths:
                   links:
                     self: https://leisearch-mock.gleif.org/api/v1/fields/LEIREC_LEGAL_NAME
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -9746,7 +8587,7 @@ paths:
       - fields
       description: Retrieve details of one data field for filtering LEI records.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam2'
+    - $ref: '#/components/parameters/FieldId'
   /api/v1/countries:
     get:
       summary: Country Codes
@@ -9756,7 +8597,19 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/CountriesSchema'
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        $ref: '#/components/schemas/PaginationMeta'
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CountriesItems'
               example:
                 meta:
                   pagination:
@@ -9895,9 +8748,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/countries/AD
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -9907,7 +8768,7 @@ paths:
       description: |
         Retrieve ISO 3166 Country Code details by ISO 3166 Country Code.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam3'
+    - $ref: '#/components/parameters/CountryId'
   /api/v1/entity-legal-forms:
     get:
       summary: Entity Legal Forms (ELF Codes)
@@ -9925,7 +8786,7 @@ paths:
                       pagination:
                         $ref: '#/components/schemas/PaginationMeta'
                   links:
-                    $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsLinks'
+                    $ref: '#/components/schemas/PaginationLinks'
                   data:
                     type: array
                     items:
@@ -10163,9 +9024,17 @@ paths:
                   links:
                     self: http://10.138.0.131:8090/api/v1/entity-legal-forms/10UR
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -10175,7 +9044,7 @@ paths:
       description: |
         Retrieve Entity Legal Form by ELF Code.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam4'
+    - $ref: '#/components/parameters/EntityLegalFormId'
   /api/v1/official-organizational-roles:
     get:
       summary: Official Organizational Roles (OOR) Code List
@@ -10219,13 +9088,20 @@ paths:
                             names:
                               type: array
                               items:
-                                $ref: '#/components/schemas/LocalizedName2'
+                                $ref: '#/components/schemas/LocalizedName3'
                         links:
                           type: object
                           properties:
                             self:
                               type: string
                               format: uri
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        $ref: '#/components/schemas/PaginationMeta'
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
               example:
                 data:
                 - type: official-organizational-roles
@@ -10528,7 +9404,7 @@ paths:
                           names:
                             type: array
                             items:
-                              $ref: '#/components/schemas/LocalizedName2'
+                              $ref: '#/components/schemas/LocalizedName3'
                       links:
                         type: object
                         properties:
@@ -10556,9 +9432,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/official-organizational-roles/0CGNG5
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -10567,7 +9451,7 @@ paths:
       - official-organizational-roles
       description: Retrieve Official Organizational Roles (OOR) Code List details by OOR code ID.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam5'
+    - $ref: '#/components/parameters/OfficialOrganizationalRoleId'
   /api/v1/jurisdictions:
     get:
       summary: Legal Jurisdictions
@@ -10577,7 +9461,19 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/CountriesSchema'
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        $ref: '#/components/schemas/PaginationMeta'
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JurisdictionsItems'
               example:
                 meta:
                   pagination:
@@ -10706,7 +9602,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/CountriesItems'
+                    $ref: '#/components/schemas/JurisdictionsItems'
               example:
                 data:
                   type: jurisdictions
@@ -10717,9 +9613,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/jurisdictions/AD
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -10729,7 +9633,7 @@ paths:
       description: |
         Retrieve jurisdiction by jurisdiction code.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam6'
+    - $ref: '#/components/parameters/JurisdictionId'
   /api/v1/regions:
     get:
       summary: Region Codes
@@ -10747,7 +9651,7 @@ paths:
                       pagination:
                         $ref: '#/components/schemas/PaginationMeta'
                   links:
-                    $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsLinks'
+                    $ref: '#/components/schemas/PaginationLinks'
                   data:
                     type: array
                     items:
@@ -10874,9 +9778,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/regions/AD-03
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -10886,7 +9798,7 @@ paths:
       description: |
         Retrieve ISO 3166 Region Code details by ISO 3166 Region Code.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam7'
+    - $ref: '#/components/parameters/RegionId'
   /api/v1/registration-authorities:
     get:
       summary: Registration Authorities
@@ -10904,7 +9816,7 @@ paths:
                       pagination:
                         $ref: '#/components/schemas/PaginationMeta'
                   links:
-                    $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsLinks'
+                    $ref: '#/components/schemas/PaginationLinks'
                   data:
                     type: array
                     items:
@@ -11123,9 +10035,17 @@ paths:
                   links:
                     self: http://10.138.0.131:8090/api/v1/registration-authorities/RA000001
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -11134,7 +10054,7 @@ paths:
       - registration-authorities
       description: Retrieve Registration Authority (RA) by RA List Code.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam8'
+    - $ref: '#/components/parameters/RegistrationAuthorityId'
   /api/v1/registration-agents:
     get:
       summary: Registration Agents
@@ -11336,9 +10256,17 @@ paths:
                   links:
                     self: https://api.gleif.org/api/v1/registration-agents/5d10d4dc9f3764.95022907
         '404':
-          description: No resource matches the identifier. The body is the plain text `404 Not Found`,
-            not JSON.
+          description: No resource matches the identifier. For a well-formed identifier the body is a
+            JSON:API error; for some malformed paths it is the plain text `404 Not Found`.
           content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors:
+                - status: '404'
+                  title: Not Found
+                  detail: Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.
             text/plain:
               schema:
                 type: string
@@ -11347,7 +10275,7 @@ paths:
       - registration-agents
       description: Retrieve data for one specific Registration Agent by its unique ID.
     parameters:
-    - $ref: '#/components/parameters/IdPathParam9'
+    - $ref: '#/components/parameters/RegistrationAgentId'
   /export/v1/lei-records.{format}:
     get:
       summary: Export LEI Records
@@ -11410,7 +10338,7 @@ components:
             default: 1
             description: Page number to return (1-based).
         additionalProperties: false
-    IdPathParam1:
+    LeiRecordId:
       name: id
       in: path
       required: true
@@ -11420,16 +10348,34 @@ components:
         type: string
         pattern: ^[A-Z0-9]{18}[0-9]{2}$
       example: 529900W18LQJJN6SJ336
-    IdPathParam2:
+    LeiIssuerId:
       name: id
       in: path
       required: true
-      description: Identifier of the resource.
+      description: The identifier for retrieving an LEI Issuer is the LEI of the Legal Entity of the LEI
+        Issuer.
+      schema:
+        type: string
+        pattern: ^[A-Z0-9]{18}[0-9]{2}$
+      example: 259400L3KBYEVNHEJF55
+    VleiIssuerId:
+      name: id
+      in: path
+      required: true
+      description: ' The identifier for retrieving the vLEI Issuer.'
+      schema:
+        type: string
+        pattern: ^[A-Z0-9]{18}[0-9]{2}$
+      example: 549300O897ZC5H7CY412
+    FieldId:
+      name: id
+      in: path
+      required: true
       schema:
         type: string
         pattern: ^[A-Z][A-Z0-9_]*$
       example: LEIREC_LEGAL_NAME
-    IdPathParam3:
+    CountryId:
       name: id
       in: path
       required: true
@@ -11438,7 +10384,7 @@ components:
         type: string
         pattern: ^[A-Z]{2}$
       example: AD
-    IdPathParam4:
+    EntityLegalFormId:
       name: id
       in: path
       required: true
@@ -11447,7 +10393,7 @@ components:
         type: string
         pattern: ^[A-Z0-9]{4}$
       example: 10UR
-    IdPathParam5:
+    OfficialOrganizationalRoleId:
       name: id
       in: path
       required: true
@@ -11456,7 +10402,7 @@ components:
         type: string
         pattern: ^[A-Z0-9]{4,8}$
       example: 0CGNG5
-    IdPathParam6:
+    JurisdictionId:
       name: id
       in: path
       required: true
@@ -11465,7 +10411,7 @@ components:
         type: string
         pattern: ^[A-Z]{2}(-[A-Z0-9]{1,3})?$
       example: AD
-    IdPathParam7:
+    RegionId:
       name: id
       in: path
       required: true
@@ -11474,7 +10420,7 @@ components:
         type: string
         pattern: ^[A-Z]{2}-[A-Z0-9]{1,3}$
       example: AD-03
-    IdPathParam8:
+    RegistrationAuthorityId:
       name: id
       in: path
       required: true
@@ -11484,11 +10430,10 @@ components:
         type: string
         pattern: ^RA[0-9]{6}$
       example: RA000001
-    IdPathParam9:
+    RegistrationAgentId:
       name: id
       in: path
       required: true
-      description: Identifier of the resource.
       schema:
         type: string
         pattern: ^[0-9a-f]{14}\.[0-9]{8}$
@@ -11647,35 +10592,66 @@ components:
           type: string
         language:
           nullable: true
+    LocalizedName2:
+      type: object
+      properties:
+        name:
+          type: string
+        language:
+          type: string
+          nullable: true
+        type:
+          type: string
+          description: Kind of name, for example `PREVIOUS_LEGAL_NAME`, `TRADING_OR_OPERATING_NAME` or
+            `AUTO_ASCII_TRANSLITERATED_LEGAL_NAME`.
     Address:
       type: object
       properties:
         language:
           nullable: true
+          type: string
         addressLines:
           type: array
           items:
             type: string
         addressNumber:
           nullable: true
+          type: string
         addressNumberWithinBuilding:
           nullable: true
+          type: string
         mailRouting:
           nullable: true
         city:
           type: string
         region:
           type: string
+          nullable: true
         country:
           type: string
         postalCode:
           type: string
-          format: utc-millisec
     AuthorityReference:
       type: object
       properties:
         id:
           type: string
+        other:
+          nullable: true
+    AuthorityReference2:
+      type: object
+      properties:
+        id:
+          type: string
+        other:
+          nullable: true
+          type: string
+    AuthorityReference3:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
         other:
           nullable: true
     PaginationMeta:
@@ -11687,12 +10663,26 @@ components:
           type: integer
         from:
           type: integer
+          nullable: true
         to:
           type: integer
+          nullable: true
         total:
           type: integer
         lastPage:
           type: integer
+    Meta:
+      type: object
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+        goldenCopy:
+          type: object
+          description: The GLEIF Golden Copy the data was taken from.
+          properties:
+            publishDate:
+              type: string
+              format: date-time
     PaginationLinks:
       type: object
       properties:
@@ -11703,117 +10693,6 @@ components:
         next:
           type: string
         last:
-          type: string
-    Address2:
-      type: object
-      properties:
-        language:
-          nullable: true
-        addressLines:
-          type: array
-          items:
-            type: string
-        addressNumber:
-          nullable: true
-        addressNumberWithinBuilding:
-          nullable: true
-        mailRouting:
-          nullable: true
-        city:
-          type: string
-        region:
-          type: string
-        country:
-          type: string
-        postalCode:
-          type: string
-    AuthorityReference2:
-      type: object
-      properties:
-        id:
-          nullable: true
-        other:
-          nullable: true
-    AuthorityReference3:
-      type: object
-      properties:
-        id:
-          type: string
-          format: utc-millisec
-        other:
-          type: string
-    Address3:
-      type: object
-      properties:
-        language:
-          nullable: true
-        addressLines:
-          type: array
-          items:
-            type: string
-        addressNumber:
-          nullable: true
-        addressNumberWithinBuilding:
-          nullable: true
-        mailRouting:
-          nullable: true
-        city:
-          type: string
-        region:
-          type: string
-        country:
-          type: string
-        postalCode:
-          type: string
-          format: color
-    Address4:
-      type: object
-      properties:
-        language:
-          type: string
-        addressLines:
-          type: array
-          items:
-            type: string
-        addressNumber:
-          type: string
-          format: utc-millisec
-        addressNumberWithinBuilding:
-          type: string
-          format: utc-millisec
-        mailRouting:
-          nullable: true
-        city:
-          type: string
-        region:
-          nullable: true
-        country:
-          type: string
-        postalCode:
-          type: string
-          format: utc-millisec
-    Address5:
-      type: object
-      properties:
-        language:
-          nullable: true
-        addressLines:
-          type: array
-          items:
-            type: string
-        addressNumber:
-          nullable: true
-        addressNumberWithinBuilding:
-          nullable: true
-        mailRouting:
-          nullable: true
-        city:
-          type: string
-        region:
-          nullable: true
-        country:
-          type: string
-        postalCode:
           type: string
     LeiRecords:
       type: object
@@ -11826,7 +10705,7 @@ components:
             related:
               type: string
               format: uri
-    LocalizedName2:
+    LocalizedName3:
       type: object
       properties:
         name:
@@ -11837,21 +10716,28 @@ components:
           type: string
         transliteratedName:
           type: string
-    LeiRecordsAssociatedentity:
+    LocalizedName4:
+      type: object
+      properties:
+        language:
+          type: string
+        name:
+          type: string
+    EntityAssociatedentity:
       type: object
       properties:
         lei:
           nullable: true
         name:
           nullable: true
-    LeiRecordsExpiration:
+    EntityExpiration:
       type: object
       properties:
         date:
           nullable: true
         reason:
           nullable: true
-    LeiRecordsItems:
+    EntityItems:
       type: object
       properties:
         lei:
@@ -11896,7 +10782,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ItemsItems'
-    LeiRecordsItems2:
+    EntityItems2:
       type: object
       properties:
         groupType:
@@ -11905,17 +10791,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ItemsItems2'
-    LeiRecordsEntity:
+    AttributesEntity:
       type: object
       properties:
         legalName:
           $ref: '#/components/schemas/LocalizedName'
         otherNames:
           type: array
-          items: {}
+          items:
+            $ref: '#/components/schemas/LocalizedName2'
         transliteratedOtherNames:
           type: array
-          items: {}
+          items:
+            $ref: '#/components/schemas/LocalizedName2'
         legalAddress:
           $ref: '#/components/schemas/Address'
         headquartersAddress:
@@ -11929,15 +10817,15 @@ components:
         category:
           nullable: true
         legalForm:
-          $ref: '#/components/schemas/AuthorityReference'
+          $ref: '#/components/schemas/AuthorityReference2'
         associatedEntity:
-          $ref: '#/components/schemas/LeiRecordsAssociatedentity'
+          $ref: '#/components/schemas/EntityAssociatedentity'
         status:
           type: string
         expiration:
-          $ref: '#/components/schemas/LeiRecordsExpiration'
+          $ref: '#/components/schemas/EntityExpiration'
         successorEntity:
-          $ref: '#/components/schemas/LeiRecordsAssociatedentity'
+          $ref: '#/components/schemas/EntityAssociatedentity'
         otherAddresses:
           type: array
           items: {}
@@ -11958,15 +10846,15 @@ components:
             is kept for backward compatibility and holds the first successor. Listed in GLEIF's "GLEIF
             API Changes" document but missing from the upstream spec.
           items:
-            $ref: '#/components/schemas/LeiRecordsItems'
+            $ref: '#/components/schemas/EntityItems'
         eventGroups:
           type: array
           description: Legal entity events (mergers, name changes, ...) grouped by the `group_id` of `lei:LegalEntityEvent`
             in the CDF XML. Listed in GLEIF's "GLEIF API Changes" document but missing from the upstream
             spec.
           items:
-            $ref: '#/components/schemas/LeiRecordsItems2'
-    LeiRecordsItems3:
+            $ref: '#/components/schemas/EntityItems2'
+    RegistrationItems:
       type: object
       properties:
         validatedAt:
@@ -11976,7 +10864,89 @@ components:
               type: string
         validatedAs:
           type: string
-    LeiRecordsLinks:
+    AttributesRegistration:
+      type: object
+      properties:
+        initialRegistrationDate:
+          type: string
+          format: date-time
+        lastUpdateDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+        nextRenewalDate:
+          type: string
+          format: date-time
+        managingLou:
+          type: string
+        corroborationLevel:
+          type: string
+        validatedAt:
+          $ref: '#/components/schemas/AuthorityReference3'
+        validatedAs:
+          type: string
+        otherValidationAuthorities:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistrationItems'
+    DataAttributes:
+      type: object
+      properties:
+        lei:
+          type: string
+        entity:
+          $ref: '#/components/schemas/AttributesEntity'
+        registration:
+          $ref: '#/components/schemas/AttributesRegistration'
+        bic:
+          type: array
+          items:
+            type: string
+          nullable: true
+        mic:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: ISO 10383 Market Identifier Codes (MIC) of the entity. Returned by the live API
+            but missing from the upstream spec.
+        ocid:
+          type: string
+          nullable: true
+          description: OpenCorporates ID. Returned by the live API but missing from the upstream spec.
+        qcc:
+          type: string
+          nullable: true
+          description: Qichacha (QCC) company ID. Returned by the live API but missing from the upstream
+            spec.
+        gem:
+          type: string
+          nullable: true
+          description: Global Energy Monitor (GEM) ID. Returned by the live API but missing from the upstream
+            spec.
+        spglobal:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: S&P Global company IDs. Returned by the live API but missing from the upstream
+            spec.
+        permid:
+          type: string
+          nullable: true
+          description: LSEG (Refinitiv) PermID. Returned by the live API but missing from the upstream
+            spec.
+        openSupplyHub:
+          nullable: true
+          description: Open Supply Hub ID. Only `null` has been observed so far, so no type is given.
+            Returned by the live API but missing from the upstream spec.
+        conformityFlag:
+          type: string
+          nullable: true
+          description: Whether the record conforms to the current LEI data quality rules (Common Data
+            File format). Returned by the live API but missing from the upstream spec.
+    RelationshipsLinks:
       type: object
       properties:
         relationship-record:
@@ -11985,7 +10955,10 @@ components:
         lei-record:
           type: string
           format: uri
-    LeiRecordsLinks2:
+        reporting-exception:
+          type: string
+          format: uri
+    RelationshipsLinks2:
       type: object
       properties:
         relationship-records:
@@ -11994,7 +10967,16 @@ components:
         related:
           type: string
           format: uri
-    LeiRecordsRelationships:
+    RelationshipsLinks3:
+      type: object
+      properties:
+        lei-record:
+          type: string
+          format: uri
+        relationship-record:
+          type: string
+          format: uri
+    DataRelationships:
       type: object
       properties:
         managing-lou:
@@ -12015,6 +10997,30 @@ components:
                 related:
                   type: string
                   format: uri
+        direct-parent:
+          type: object
+          properties:
+            links:
+              $ref: '#/components/schemas/RelationshipsLinks'
+        ultimate-parent:
+          type: object
+          properties:
+            links:
+              $ref: '#/components/schemas/RelationshipsLinks'
+        direct-children:
+          type: object
+          properties:
+            links:
+              $ref: '#/components/schemas/RelationshipsLinks2'
+        isins:
+          type: object
+          properties:
+            links:
+              type: object
+              properties:
+                related:
+                  type: string
+                  format: uri
         modifications:
           type: object
           properties:
@@ -12024,29 +11030,11 @@ components:
                 related:
                   type: string
                   format: uri
-        direct-parent:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                reporting-exception:
-                  type: string
-                  format: uri
-        ultimate-parent:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                reporting-exception:
-                  type: string
-                  format: uri
         ultimate-children:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
+              $ref: '#/components/schemas/RelationshipsLinks2'
         associated-entity:
           type: object
           properties:
@@ -12087,42 +11075,85 @@ components:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
+              $ref: '#/components/schemas/RelationshipsLinks3'
         managed-funds:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
+              $ref: '#/components/schemas/RelationshipsLinks2'
         umbrella-fund:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
+              $ref: '#/components/schemas/RelationshipsLinks3'
         sub-funds:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
+              $ref: '#/components/schemas/RelationshipsLinks2'
         master-fund:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
+              $ref: '#/components/schemas/RelationshipsLinks3'
         feeder-funds:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
+              $ref: '#/components/schemas/RelationshipsLinks2'
         head-office:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
+              $ref: '#/components/schemas/RelationshipsLinks3'
         branches:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
+              $ref: '#/components/schemas/RelationshipsLinks2'
+    SchemaData:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/DataAttributes'
+        relationships:
+          $ref: '#/components/schemas/DataRelationships'
+        links:
+          type: object
+          properties:
+            self:
+              type: string
+              format: uri
+    LeiRecordsSchema:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SchemaData'
+        meta:
+          type: object
+          properties:
+            goldenCopy:
+              type: object
+              description: The GLEIF Golden Copy the data was taken from.
+              properties:
+                publishDate:
+                  type: string
+                  format: date-time
+    LeiRecordsSchema2:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemaData'
     RelationshipStartnode:
       type: object
       properties:
@@ -12156,7 +11187,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RelationshipItems'
-    AttributesRegistration:
+    AttributesRegistration2:
       type: object
       properties:
         initialRegistrationDate:
@@ -12178,7 +11209,7 @@ components:
           type: string
         corroborationReference:
           nullable: true
-    DataAttributes:
+    DataAttributes2:
       type: object
       properties:
         validFrom:
@@ -12189,13 +11220,13 @@ components:
         relationship:
           $ref: '#/components/schemas/AttributesRelationship'
         registration:
-          $ref: '#/components/schemas/AttributesRegistration'
+          $ref: '#/components/schemas/AttributesRegistration2'
         extension:
           type: object
           properties:
             deletedAt:
               nullable: true
-    DataRelationships:
+    DataRelationships2:
       type: object
       properties:
         start-node:
@@ -12216,7 +11247,7 @@ components:
                 related:
                   type: string
                   format: uri
-    LeiRecordsDirectParentRelationshipData:
+    SchemaData2:
       type: object
       properties:
         type:
@@ -12224,10 +11255,25 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/DataAttributes'
+          $ref: '#/components/schemas/DataAttributes2'
         relationships:
-          $ref: '#/components/schemas/DataRelationships'
-    DataAttributes2:
+          $ref: '#/components/schemas/DataRelationships2'
+    LeiRecordsDirectParentRelationshipSchema:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SchemaData2'
+        meta:
+          type: object
+          properties:
+            goldenCopy:
+              type: object
+              description: The GLEIF Golden Copy the data was taken from.
+              properties:
+                publishDate:
+                  type: string
+                  format: date-time
+    DataAttributes3:
       type: object
       properties:
         validFrom:
@@ -12242,7 +11288,7 @@ components:
           type: string
         reference:
           nullable: true
-    LeiRecordsDirectParentReportingExceptionData:
+    SchemaData3:
       type: object
       properties:
         type:
@@ -12250,7 +11296,7 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/DataAttributes2'
+          $ref: '#/components/schemas/DataAttributes3'
         relationships:
           type: object
           properties:
@@ -12263,142 +11309,36 @@ components:
                     related:
                       type: string
                       format: uri
-    EntityItems:
+    LeiRecordsDirectParentReportingExceptionSchema:
       type: object
       properties:
-        name:
-          type: string
-        type:
-          type: string
-    AttributesEntity:
+        data:
+          $ref: '#/components/schemas/SchemaData3'
+        meta:
+          type: object
+          properties:
+            goldenCopy:
+              type: object
+              description: The GLEIF Golden Copy the data was taken from.
+              properties:
+                publishDate:
+                  type: string
+                  format: date-time
+    LeiRecordsUltimateChildRelationshipsSchema:
       type: object
       properties:
-        legalName:
-          $ref: '#/components/schemas/LocalizedName'
-        otherNames:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
           type: array
           items:
-            $ref: '#/components/schemas/EntityItems'
-        transliteratedOtherNames:
-          type: array
-          items: {}
-        legalAddress:
-          $ref: '#/components/schemas/Address'
-        headquartersAddress:
-          $ref: '#/components/schemas/Address'
-        registeredAt:
-          $ref: '#/components/schemas/AuthorityReference'
-        registeredAs:
-          type: string
-          format: utc-millisec
-        jurisdiction:
-          type: string
-        category:
-          nullable: true
-        legalForm:
-          $ref: '#/components/schemas/AuthorityReference3'
-        associatedEntity:
-          $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-        status:
-          type: string
-        expiration:
-          $ref: '#/components/schemas/LeiRecordsExpiration'
-        successorEntity:
-          $ref: '#/components/schemas/LeiRecordsAssociatedentity'
-        otherAddresses:
-          type: array
-          items: {}
-        creationDate:
-          type: string
-          format: date-time
-          nullable: true
-          description: Date the legal entity was created. Listed in GLEIF's "GLEIF API Changes" document
-            but missing from the upstream spec.
-        subCategory:
-          type: string
-          nullable: true
-          description: Sub-category of the legal entity. Listed in GLEIF's "GLEIF API Changes" document
-            but missing from the upstream spec.
-        successorEntities:
-          type: array
-          description: Successor entities. Added to support more than one successor; the singular `successorEntity`
-            is kept for backward compatibility and holds the first successor. Listed in GLEIF's "GLEIF
-            API Changes" document but missing from the upstream spec.
-          items:
-            $ref: '#/components/schemas/LeiRecordsItems'
-        eventGroups:
-          type: array
-          description: Legal entity events (mergers, name changes, ...) grouped by the `group_id` of `lei:LegalEntityEvent`
-            in the CDF XML. Listed in GLEIF's "GLEIF API Changes" document but missing from the upstream
-            spec.
-          items:
-            $ref: '#/components/schemas/LeiRecordsItems2'
-    LeiRecordsDirectParentRegistration:
+            $ref: '#/components/schemas/SchemaData2'
+    LeiRecordsLeiIssuerRelationships:
       type: object
       properties:
-        initialRegistrationDate:
-          type: string
-          format: date-time
-        lastUpdateDate:
-          type: string
-          format: date-time
-        status:
-          type: string
-        nextRenewalDate:
-          type: string
-          format: date-time
-        managingLou:
-          type: string
-        corroborationLevel:
-          type: string
-        validatedAt:
-          $ref: '#/components/schemas/AuthorityReference2'
-    LeiRecordsUltimateParentAttributes:
-      type: object
-      properties:
-        lei:
-          type: string
-        entity:
-          $ref: '#/components/schemas/AttributesEntity'
-        registration:
-          $ref: '#/components/schemas/LeiRecordsDirectParentRegistration'
-        bic:
-          nullable: true
-        mic:
-          type: string
-          nullable: true
-          description: ISO 10383 Market Identifier Code (MIC). Returned by the live API but missing from
-            the upstream spec.
-        ocid:
-          type: string
-          nullable: true
-          description: OpenCorporates ID. Returned by the live API but missing from the upstream spec.
-        qcc:
-          type: string
-          nullable: true
-          description: Qichacha (QCC) company ID. Returned by the live API but missing from the upstream
-            spec.
-        gem:
-          type: string
-          nullable: true
-          description: Global Energy Monitor (GEM) ID. Returned by the live API but missing from the upstream
-            spec.
-        spglobal:
-          type: array
-          nullable: true
-          items:
-            type: string
-          description: S&P Global company IDs. Returned by the live API but missing from the upstream
-            spec.
-        conformityFlag:
-          type: string
-          nullable: true
-          description: Whether the record conforms to the current LEI data quality rules (Common Data
-            File format). Returned by the live API but missing from the upstream spec.
-    LeiRecordsUltimateParentRelationships:
-      type: object
-      properties:
-        managing-lou:
+        jurisdictions:
           type: object
           properties:
             links:
@@ -12407,8 +11347,9 @@ components:
                 related:
                   type: string
                   format: uri
-        lei-issuer:
+        fundJurisdictions:
           type: object
+          description: Jurisdictions in which the issuer may issue LEIs to funds.
           properties:
             links:
               type: object
@@ -12416,155 +11357,6 @@ components:
                 related:
                   type: string
                   format: uri
-        modifications:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
-        direct-parent:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                reporting-exception:
-                  type: string
-                  format: uri
-        ultimate-parent:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                reporting-exception:
-                  type: string
-                  format: uri
-        direct-children:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
-        ultimate-children:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
-        associated-entity:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
-        successor-entity:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
-        successor-entities:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
-        field-modifications:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
-        fund-manager:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
-        managed-funds:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
-        umbrella-fund:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
-        sub-funds:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
-        master-fund:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
-        feeder-funds:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
-        head-office:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks'
-        branches:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/LeiRecordsLinks2'
-    LeiRecordsUltimateChildRelationshipsLinks:
-      type: object
-      properties:
-        first:
-          type: string
-        next:
-          type: string
-        last:
-          type: string
-    LeiRecordsDirectChildRelationshipsLinks:
-      type: object
-      properties:
-        first:
-          type: string
-        last:
-          type: string
-    LeiRecordsUltimateChildrenRegistration:
-      type: object
-      properties:
-        initialRegistrationDate:
-          type: string
-          format: date-time
-        lastUpdateDate:
-          type: string
-          format: date-time
-        status:
-          type: string
-        nextRenewalDate:
-          type: string
-          format: date-time
-        managingLou:
-          type: string
-        corroborationLevel:
-          type: string
-        validatedAt:
-          $ref: '#/components/schemas/AuthorityReference'
     ItemsAttributes:
       type: object
       properties:
@@ -12590,17 +11382,7 @@ components:
         attributes:
           $ref: '#/components/schemas/ItemsAttributes'
         relationships:
-          type: object
-          properties:
-            jurisdictions:
-              type: object
-              properties:
-                links:
-                  type: object
-                  properties:
-                    related:
-                      type: string
-                      format: uri
+          $ref: '#/components/schemas/LeiRecordsLeiIssuerRelationships'
         links:
           type: object
           properties:
@@ -12659,20 +11441,6 @@ components:
             self:
               type: string
               format: uri
-    CountriesSchema:
-      type: object
-      properties:
-        meta:
-          type: object
-          properties:
-            pagination:
-              $ref: '#/components/schemas/PaginationMeta'
-        links:
-          $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsLinks'
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/CountriesItems'
     AttributesItems:
       type: object
       properties:
@@ -12693,10 +11461,12 @@ components:
           type: string
         jurisdiction:
           type: string
+          nullable: true
         countryCode:
           type: string
         subdivisionCode:
           type: string
+          nullable: true
         dateCreated:
           type: string
           format: date
@@ -12727,8 +11497,9 @@ components:
         code:
           type: string
         name:
+          type: string
           nullable: true
-    RegionsItems:
+    JurisdictionsItems:
       type: object
       properties:
         type:
@@ -12737,6 +11508,33 @@ components:
           type: string
         attributes:
           $ref: '#/components/schemas/ItemsAttributes5'
+        links:
+          type: object
+          properties:
+            self:
+              type: string
+              format: uri
+    ItemsAttributes6:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          nullable: true
+        names:
+          type: array
+          description: Names of the region, by language.
+          items:
+            $ref: '#/components/schemas/LocalizedName4'
+    RegionsItems:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/ItemsAttributes6'
         links:
           type: object
           properties:
@@ -12752,13 +11550,14 @@ components:
           type: string
         jurisdiction:
           type: string
-    ItemsAttributes6:
+    ItemsAttributes7:
       type: object
       properties:
         code:
           type: string
         internationalName:
           type: string
+          nullable: true
         localName:
           nullable: true
         internationalOrganizationName:
@@ -12780,7 +11579,7 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes6'
+          $ref: '#/components/schemas/ItemsAttributes7'
         links:
           type: object
           properties:
