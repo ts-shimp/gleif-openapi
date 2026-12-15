@@ -14,6 +14,7 @@ The API allows 60 requests a minute, so requests are spaced out.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import time
@@ -32,6 +33,8 @@ pytestmark = pytest.mark.live
 
 BASE_URL = os.environ.get("GLEIF_API_BASE_URL", "https://api.gleif.org")
 MIN_INTERVAL = float(os.environ.get("GLEIF_API_MIN_INTERVAL", "1.1"))
+# When set, every response is saved there, to help update the spec.
+DUMP_DIR = os.environ.get("GLEIF_API_DUMP_DIR")
 
 # Operations not called: downloads of the whole result set.
 SKIP = {"/export/v1/lei-records.{format}"}
@@ -103,6 +106,17 @@ def fetch(url: str) -> requests.Response:
         time.sleep(wait)
     response = requests.get(url, headers={"Accept": "application/vnd.api+json"}, timeout=60)
     _last_request[0] = time.monotonic()
+    if DUMP_DIR:
+        os.makedirs(DUMP_DIR, exist_ok=True)
+        name = re.sub(r"[^A-Za-z0-9.-]+", "_", url.removeprefix(BASE_URL)).strip("_")
+        record = {
+            "url": url,
+            "status": response.status_code,
+            "content_type": response.headers.get("Content-Type"),
+            "body": response.text,
+        }
+        with open(os.path.join(DUMP_DIR, name + ".json"), "w", encoding="utf-8") as f:
+            json.dump(record, f, indent=2, ensure_ascii=False)
     return response
 
 
