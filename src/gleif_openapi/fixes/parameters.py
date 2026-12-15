@@ -45,13 +45,16 @@ UNDOCUMENTED_PAGINATED_ENDPOINTS = [
     "/api/v1/jurisdictions",
     "/api/v1/regions",
     "/api/v1/registration-authorities",
+    # Its responses are paginated (15 per page), with page[number] and
+    # page[size] in the pagination links.
+    "/api/v1/lei-records/{id}/field-modifications",
 ]
 
 
 @fix(
     "pagination-other-endpoints",
     category="completeness",
-    summary="Add pagination to nine list endpoints where the live API supports it.",
+    summary="Add pagination to ten list endpoints where the live API supports it.",
 )
 def pagination_other_endpoints(spec, ctx):
     """Upstream documents `page[size]` / `page[number]` only on

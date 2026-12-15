@@ -35,6 +35,9 @@ BASE_URL = os.environ.get("GLEIF_API_BASE_URL", "https://api.gleif.org")
 MIN_INTERVAL = float(os.environ.get("GLEIF_API_MIN_INTERVAL", "1.1"))
 # When set, every response is saved there, to help update the spec.
 DUMP_DIR = os.environ.get("GLEIF_API_DUMP_DIR")
+# When set, responses are read from files saved with GLEIF_API_DUMP_DIR
+# instead of calling the API.
+REPLAY_DIR = os.environ.get("GLEIF_API_REPLAY_DIR")
 
 # Operations not called: downloads of the whole result set.
 SKIP = {"/export/v1/lei-records.{format}"}
@@ -57,6 +60,11 @@ def spec() -> dict:
 
 
 @lru_cache(maxsize=1)
+def _upstream() -> dict:
+    return load_spec()
+
+
+@lru_cache(maxsize=1)
 def openapi() -> OpenAPI:
     return OpenAPI.from_dict(spec())
 
@@ -71,6 +79,13 @@ def _resolve(node: dict) -> dict:
 def _id_example(path: str, op: dict, item: dict) -> str | None:
     if path in ID_OVERRIDES:
         return ID_OVERRIDES[path]
+    # Upstream gives many paths their own example (an LEI that has a direct
+    # parent for .../direct-parent, and so on). Shared parameters lose these,
+    # so use upstream's first.
+    upstream = _upstream()["paths"].get(path, {})
+    for p in (upstream.get("parameters") or []) + ((upstream.get("get") or {}).get("parameters") or []):
+        if isinstance(p, dict) and p.get("in") == "path" and p.get("name") == "id" and p.get("example"):
+            return p["example"]
     for p in (item.get("parameters") or []) + (op.get("parameters") or []):
         p = _resolve(p)
         if p.get("in") == "path" and p.get("name") == "id":
@@ -99,8 +114,29 @@ def _cases():
 _last_request = [0.0]
 
 
+def _dump_name(url: str) -> str:
+    return re.sub(r"[^A-Za-z0-9.-]+", "_", url.removeprefix(BASE_URL)).strip("_") + ".json"
+
+
+def _replay(url: str) -> requests.Response:
+    path = os.path.join(REPLAY_DIR, _dump_name(url))
+    if not os.path.exists(path):
+        pytest.skip(f"no recorded response {path}")
+    with open(path, encoding="utf-8") as f:
+        record = json.load(f)
+    response = requests.Response()
+    response.status_code = record["status"]
+    response.headers["Content-Type"] = record["content_type"] or ""
+    response._content = record["body"].encode("utf-8")
+    response.url = url
+    response.request = requests.Request("GET", url).prepare()
+    return response
+
+
 @cache
 def fetch(url: str) -> requests.Response:
+    if REPLAY_DIR:
+        return _replay(url)
     wait = _last_request[0] + MIN_INTERVAL - time.monotonic()
     if wait > 0:
         time.sleep(wait)
@@ -108,14 +144,13 @@ def fetch(url: str) -> requests.Response:
     _last_request[0] = time.monotonic()
     if DUMP_DIR:
         os.makedirs(DUMP_DIR, exist_ok=True)
-        name = re.sub(r"[^A-Za-z0-9.-]+", "_", url.removeprefix(BASE_URL)).strip("_")
         record = {
             "url": url,
             "status": response.status_code,
             "content_type": response.headers.get("Content-Type"),
             "body": response.text,
         }
-        with open(os.path.join(DUMP_DIR, name + ".json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(DUMP_DIR, _dump_name(url)), "w", encoding="utf-8") as f:
             json.dump(record, f, indent=2, ensure_ascii=False)
     return response
 

@@ -5,20 +5,49 @@ from __future__ import annotations
 import copy
 
 from ..registry import fix
-from ._util import LEI_PATTERN, add_missing_properties, components, operations
+from ._util import (
+    LEI_PATTERN,
+    add_missing_properties,
+    components,
+    is_page_param,
+    operations,
+    resource_part,
+    success_schema,
+    unify,
+    walk_object_schemas,
+)
 
 # Sources:
 # - Responses of the live API (GET /api/v1/lei-records/{id}).
 # - GLEIF's own change log, "GLEIF API Changes":
 #   https://www.gleif.org/content/4_lei-data/1_access-and-use-lei-data/6_supporting-documents/GLEIF-API-Changes-Documentation.html
 
+
+@fix(
+    "unify-lei-records",
+    category="completeness",
+    summary="Describe LEI records the same way everywhere, as the union of upstream's variants.",
+)
+def unify_lei_records(spec, ctx):
+    """Upstream derives each response schema from one example, so the LEI
+    record looks different on every endpoint: `registration.validatedAs`
+    exists in some places only, `legalForm.other` is nullable in some places
+    only, `direct-parent` has different links, and so on. Every LEI record
+    `attributes` and `relationships` schema is replaced with the union of all
+    of them. Besides fixing many validation errors on live responses, this
+    lets `dedupe-schemas` turn them into one `LeiRecord` schema."""
+    unify(spec["paths"], lambda props: {"entity", "registration"} <= props.keys())
+    unify(spec["paths"], lambda props: {"lei-issuer", "managing-lou"} <= props.keys())
+
+
 _UNDOCUMENTED = "Returned by the live API but missing from the upstream spec."
 
 LEI_RECORD_ATTRIBUTES = {
     "mic": {
-        "type": "string",
+        "type": "array",
         "nullable": True,
-        "description": f"ISO 10383 Market Identifier Code (MIC). {_UNDOCUMENTED}",
+        "items": {"type": "string"},
+        "description": f"ISO 10383 Market Identifier Codes (MIC) of the entity. {_UNDOCUMENTED}",
     },
     "ocid": {
         "type": "string",
@@ -41,6 +70,15 @@ LEI_RECORD_ATTRIBUTES = {
         "items": {"type": "string"},
         "description": f"S&P Global company IDs. {_UNDOCUMENTED}",
     },
+    "permid": {
+        "type": "string",
+        "nullable": True,
+        "description": f"LSEG (Refinitiv) PermID. {_UNDOCUMENTED}",
+    },
+    "openSupplyHub": {
+        "nullable": True,
+        "description": f"Open Supply Hub ID. Only `null` has been observed so far, so no type is given. {_UNDOCUMENTED}",
+    },
     "conformityFlag": {
         "type": "string",
         "nullable": True,
@@ -53,7 +91,7 @@ LEI_RECORD_ATTRIBUTES = {
 @fix(
     "lei-record-attributes",
     category="completeness",
-    summary="Add `mic`, `ocid`, `qcc`, `gem`, `spglobal` and `conformityFlag` to LEI record attributes.",
+    summary="Add `mic`, `ocid`, `qcc`, `gem`, `spglobal`, `permid`, `openSupplyHub` and `conformityFlag` to LEI record attributes.",
 )
 def lei_record_attributes(spec, ctx):
     """These attributes appear in every LEI record returned by the live API
@@ -224,9 +262,25 @@ RESPONSE_400 = {
 
 RESPONSE_404 = {
     "description": (
-        "No resource matches the identifier. The body is the plain text `404 Not Found`, not JSON."
+        "No resource matches the identifier. For a well-formed identifier the "
+        "body is a JSON:API error; for some malformed paths it is the plain "
+        "text `404 Not Found`."
     ),
-    "content": {"text/plain": {"schema": {"type": "string"}, "example": "404 Not Found"}},
+    "content": {
+        "application/vnd.api+json": {
+            "schema": {"$ref": "#/components/schemas/ErrorResponse"},
+            "example": {
+                "errors": [
+                    {
+                        "status": "404",
+                        "title": "Not Found",
+                        "detail": "Resource lei-issuers with id 529900W18LQJJN6SJ336 does not exist.",
+                    }
+                ]
+            },
+        },
+        "text/plain": {"schema": {"type": "string"}, "example": "404 Not Found"},
+    },
 }
 
 
@@ -240,8 +294,9 @@ def error_responses(spec, ctx):
 
     - every invalid query parameter returns 400 with a JSON:API style
       `{"errors": [...]}` body;
-    - an unknown or malformed identifier in the path returns 404 with the
-      plain-text body `404 Not Found`.
+    - an identifier that does not exist returns 404 with the same JSON:API
+      error body; some malformed paths return the plain-text body
+      `404 Not Found` instead.
     """
     schemas = components(spec, "schemas")
     schemas["Error"] = copy.deepcopy(ERROR_SCHEMA)
@@ -264,3 +319,206 @@ def error_responses(spec, ctx):
             responses["400"] = copy.deepcopy(RESPONSE_400)
         if "{id}" in path and "404" not in responses:
             responses["404"] = copy.deepcopy(RESPONSE_404)
+
+
+_OTHER_NAME = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "language": {"type": "string", "nullable": True},
+        "type": {
+            "type": "string",
+            "description": "Kind of name, for example `PREVIOUS_LEGAL_NAME`, `TRADING_OR_OPERATING_NAME` "
+            "or `AUTO_ASCII_TRANSLITERATED_LEGAL_NAME`.",
+        },
+    },
+}
+
+
+@fix(
+    "entity-other-names",
+    category="completeness",
+    summary="Describe the items of `entity.otherNames` and `entity.transliteratedOtherNames`.",
+    requires=["unify-lei-records"],
+)
+def entity_other_names(spec, ctx):
+    """Upstream's examples have empty `otherNames` arrays, so the item schema
+    is empty or lacks `language`. Live records contain objects with `name`,
+    `language` and `type`."""
+
+    def callback(schema):
+        props = schema["properties"]
+        if {"legalName", "legalAddress"} <= props.keys():
+            for key in ("otherNames", "transliteratedOtherNames"):
+                if isinstance(props.get(key), dict):
+                    props[key]["items"] = copy.deepcopy(_OTHER_NAME)
+
+    walk_object_schemas(spec["paths"], callback)
+
+
+_URI = {"type": "string", "format": "uri"}
+PAGINATION_LINKS = {"first", "prev", "next", "last"}
+PAGINATION_META = {
+    "type": "object",
+    "properties": {
+        "currentPage": {"type": "integer"},
+        "perPage": {"type": "integer"},
+        "from": {"type": "integer"},
+        "to": {"type": "integer"},
+        "total": {"type": "integer"},
+        "lastPage": {"type": "integer"},
+    },
+}
+
+
+@fix(
+    "jsonapi-meta-and-links",
+    category="completeness",
+    summary="Add the top-level `meta` (golden copy date, pagination) and pagination `links` the API returns.",
+)
+def jsonapi_meta_and_links(spec, ctx):
+    """Upstream misses parts of the JSON:API document around `data`:
+
+    - LEI record endpoints return `meta.goldenCopy.publishDate`, the date of
+      the Golden Copy the data comes from;
+    - pagination `links` contain only the keys that happened to be in the
+      example (`next` is often missing), and some list responses have no
+      `links` at all;
+    - `meta.pagination.from` and `to` are `null` when the result is empty.
+    """
+    for path, method, op, _item in operations(spec):
+        if method != "get":
+            continue
+        body = success_schema(spec, path)
+        if not body or not isinstance((body.get("properties") or {}).get("data"), dict):
+            continue
+        props = body["properties"]
+        is_list = props["data"].get("type") == "array"
+        if path.startswith("/api/v1/lei-records"):
+            meta = props.setdefault("meta", {"type": "object", "properties": {}})
+            meta.setdefault("properties", {})["goldenCopy"] = {
+                "type": "object",
+                "description": "The GLEIF Golden Copy the data was taken from.",
+                "properties": {"publishDate": {"type": "string", "format": "date-time"}},
+            }
+        paginated = any(is_page_param(p) for p in op.get("parameters") or [])
+        if is_list and paginated:
+            meta = props.setdefault("meta", {"type": "object", "properties": {}})
+            meta.setdefault("properties", {}).setdefault("pagination", copy.deepcopy(PAGINATION_META))
+        if is_list and "pagination" in ((props.get("meta") or {}).get("properties") or {}):
+            links = props.setdefault("links", {"type": "object", "properties": {}})
+            links.setdefault("properties", {})
+            for key in sorted(PAGINATION_LINKS):
+                links["properties"].setdefault(key, {"type": "string"})
+
+    def callback(schema):
+        p = schema["properties"]
+        if "first" in p and set(p) <= PAGINATION_LINKS:
+            for key in ("first", "prev", "next", "last"):
+                p.setdefault(key, {"type": "string"})
+            # keep the conventional order
+            schema["properties"] = {k: p[k] for k in ("first", "prev", "next", "last")}
+        if {"currentPage", "perPage", "from", "to"} <= p.keys():
+            for key in ("from", "to"):
+                if isinstance(p[key], dict):
+                    p[key]["nullable"] = True
+
+    walk_object_schemas(spec["paths"], callback)
+
+
+# Attributes that are `null` on some live records but not marked nullable,
+# because upstream's single example had a value.
+NULLABLE_ATTRIBUTES = {
+    "fields": ["operators", "enum", "resource"],
+    "entity-legal-forms": ["jurisdiction", "subdivisionCode"],
+    "jurisdictions": ["name"],
+    "regions": ["name"],
+    "registration-authorities": ["internationalName"],
+}
+
+
+@fix(
+    "nullable-attributes",
+    category="correctness",
+    summary="Mark attributes nullable where the live API returns `null` (for example `jurisdictions.name`).",
+)
+def nullable_attributes(spec, ctx):
+    """Upstream marks a field nullable only when its example was `null`.
+    These attributes are `null` on some live records, so clients that
+    validate responses, or generate non-optional types, break on them."""
+    for resource, names in NULLABLE_ATTRIBUTES.items():
+        for path in (f"/api/v1/{resource}", f"/api/v1/{resource}/{{id}}"):
+            attributes = resource_part(spec, path, "attributes")
+            if not attributes:
+                continue
+            for name in names:
+                prop = (attributes.get("properties") or {}).get(name)
+                if isinstance(prop, dict):
+                    prop["nullable"] = True
+
+
+@fix(
+    "resource-attributes",
+    category="completeness",
+    summary="Add attributes and relationships missing from fields, regions and LEI issuers.",
+)
+def resource_attributes(spec, ctx):
+    """Seen on the live API but missing upstream:
+
+    - fields: `jsonPath` and `xpath`, where the field is found in the JSON
+      and XML formats (`null` for some fields);
+    - regions: `names`, the region's names in local languages;
+    - LEI issuers: the `fundJurisdictions` relationship.
+    """
+    additions = {
+        "fields": {
+            "attributes": {
+                "jsonPath": {
+                    "type": "string",
+                    "nullable": True,
+                    "description": "JSONPath of the field in the JSON format.",
+                    "example": "$.entity.legalName.name",
+                },
+                "xpath": {
+                    "type": "string",
+                    "nullable": True,
+                    "description": "XPath of the field in the XML (CDF) format.",
+                },
+            }
+        },
+        "regions": {
+            "attributes": {
+                "names": {
+                    "type": "array",
+                    "description": "Names of the region, by language.",
+                    "items": {
+                        "type": "object",
+                        "properties": {"language": {"type": "string"}, "name": {"type": "string"}},
+                    },
+                }
+            }
+        },
+        "lei-issuers": {
+            "relationships": {
+                "fundJurisdictions": {
+                    "type": "object",
+                    "description": "Jurisdictions in which the issuer may issue LEIs to funds.",
+                    "properties": {
+                        "links": {"type": "object", "properties": {"related": copy.deepcopy(_URI)}}
+                    },
+                }
+            }
+        },
+    }
+    for resource, parts in additions.items():
+        paths = [f"/api/v1/{resource}", f"/api/v1/{resource}/{{id}}"]
+        if resource == "lei-issuers":
+            paths.append("/api/v1/lei-records/{id}/lei-issuer")
+        for path in paths:
+            for part, props in parts.items():
+                target = resource_part(spec, path, part)
+                if target is None:
+                    continue
+                target.setdefault("properties", {})
+                for name, schema in props.items():
+                    target["properties"].setdefault(name, copy.deepcopy(schema))

@@ -9,36 +9,51 @@ from ..registry import fix
 from ._util import components
 
 
+def _id_param_name(path: str) -> str:
+    """`/api/v1/lei-issuers/{id}/jurisdictions` -> `LeiIssuerId`."""
+    segments = [
+        s for s in path.split("/") if s and s not in ("api", "v1", "export") and not s.startswith("{")
+    ]
+    resource = segments[0] if segments else "resource"
+    words = resource.split("-")
+    words[-1] = re.sub(r"(ies)$", "y", words[-1]) if words[-1].endswith("ies") else words[-1].rstrip("s")
+    return "".join(w.title() for w in words) + "Id"
+
+
 @fix(
     "shared-id-parameters",
     category="structure",
-    summary="Move the `{id}` path parameters into `components/parameters`, one per ID format.",
+    summary="Define the `{id}` path parameter once per resource in `components/parameters`.",
 )
 def shared_id_parameters(spec, ctx):
-    """Upstream repeats the `id` path parameter on every path. Parameters with
-    the same schema are defined once and referenced with `$ref`."""
+    """Upstream repeats the `id` path parameter on every path. There is now
+    one parameter per resource (`LeiRecordId`, `LeiIssuerId`, `CountryId`,
+    ...), defined once in `components/parameters` and referenced with `$ref`.
+    It takes its description and example from the first path that uses it,
+    normally `/api/v1/<resource>/{id}`.
+
+    Upstream gives sub-resource paths such as
+    `/api/v1/lei-records/{id}/direct-parent` their own example, an LEI that
+    has such a parent. A `$ref` cannot carry a different example per path,
+    so those examples are lost; disable this fix to keep them."""
     parameters = components(spec, "parameters")
-    pattern_to_name: dict[str, str] = {}
-    for item in spec["paths"].values():
+    key_to_name: dict[str, str] = {}
+    for path, item in spec["paths"].items():
         params = item.get("parameters")
         if not params:
             continue
         for i, param in enumerate(params):
             if not (isinstance(param, dict) and param.get("name") == "id" and param.get("in") == "path"):
                 continue
-            key = (param.get("schema") or {}).get("pattern", "") or "generic"
-            if key not in pattern_to_name:
-                name = f"IdPathParam{len(pattern_to_name) + 1}"
-                pattern_to_name[key] = name
-                parameters[name] = {
-                    "name": "id",
-                    "in": "path",
-                    "required": True,
-                    "description": param.get("description", "Identifier of the resource."),
-                    "schema": param.get("schema", {"type": "string"}),
-                    "example": param.get("example"),
-                }
-            params[i] = {"$ref": f"#/components/parameters/{pattern_to_name[key]}"}
+            base = _id_param_name(path)
+            key = base + _canon(param.get("schema") or {})
+            if key not in key_to_name:
+                name, n = base, 2
+                while name in parameters:
+                    name, n = f"{base}{n}", n + 1
+                key_to_name[key] = name
+                parameters[name] = {**param, "required": True}
+            params[i] = {"$ref": f"#/components/parameters/{key_to_name[key]}"}
 
 
 # ---------------------------------------------------------------------------

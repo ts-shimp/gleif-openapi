@@ -91,7 +91,7 @@ def ensure_page_component(spec: dict) -> None:
     )
 
 
-def _is_page_param(p) -> bool:
+def is_page_param(p) -> bool:
     if not isinstance(p, dict):
         return False
     if p.get("$ref") == PAGE_PARAM_REF:
@@ -116,10 +116,94 @@ def _classic_page_params(ctx) -> list[dict]:
 def add_pagination(spec: dict, op: dict, ctx) -> None:
     """Add pagination parameters to ``op`` unless it already has them."""
     params = op.setdefault("parameters", [])
-    if any(_is_page_param(p) for p in params):
+    if any(is_page_param(p) for p in params):
         return
     if ctx.is_enabled("page-deep-object"):
         ensure_page_component(spec)
         params.append({"$ref": PAGE_PARAM_REF})
     else:
         params.extend(_classic_page_params(ctx))
+
+
+# ---------------------------------------------------------------------------
+# Schema union
+# ---------------------------------------------------------------------------
+def merge_schemas(a: dict, b: dict) -> dict:
+    """Return a schema that accepts what either ``a`` or ``b`` describes.
+
+    Upstream derives schemas from examples, so the same object is described
+    differently in different places: a field missing in one, typed in one
+    and only ``nullable`` (because its example was null) in another. The
+    union keeps every property, is nullable if either side is, and keeps a
+    property required only if both sides require it.
+    """
+    if "$ref" in a or "$ref" in b:
+        return copy.deepcopy(a)
+    result = copy.deepcopy(a)
+    for key, value in b.items():
+        if key not in result:
+            result[key] = copy.deepcopy(value)
+    if a.get("nullable") or b.get("nullable"):
+        result["nullable"] = True
+    if isinstance(a.get("properties"), dict) or isinstance(b.get("properties"), dict):
+        props = dict(copy.deepcopy(a.get("properties") or {}))
+        for name, schema in (b.get("properties") or {}).items():
+            props[name] = merge_schemas(props[name], schema) if name in props else copy.deepcopy(schema)
+        result["properties"] = props
+    if isinstance(a.get("items"), dict) and isinstance(b.get("items"), dict):
+        result["items"] = merge_schemas(a["items"], b["items"])
+    if "required" in a or "required" in b:
+        required = [r for r in a.get("required", []) if r in b.get("required", [])]
+        if required:
+            result["required"] = required
+        else:
+            result.pop("required", None)
+    return result
+
+
+def collect_object_schemas(node, predicate) -> list[dict]:
+    """All object schemas under ``node`` for which ``predicate(properties)`` is true."""
+    found: list[dict] = []
+
+    def callback(schema: dict) -> None:
+        if predicate(schema["properties"]):
+            found.append(schema)
+
+    walk_object_schemas(node, callback)
+    return found
+
+
+def unify(node, predicate) -> dict | None:
+    """Replace every object schema matching ``predicate`` with the union of all of them."""
+    schemas = collect_object_schemas(node, predicate)
+    if not schemas:
+        return None
+    union = schemas[0]
+    for schema in schemas[1:]:
+        union = merge_schemas(union, schema)
+    union = copy.deepcopy(union)
+    for schema in schemas:
+        schema.clear()
+        schema.update(copy.deepcopy(union))
+    return union
+
+
+def success_schema(spec: dict, path: str) -> dict | None:
+    """The JSON:API body schema of ``GET path``'s 200 response, if inline."""
+    op = spec["paths"].get(path, {}).get("get") or {}
+    resp = (op.get("responses") or {}).get("200") or {}
+    schema = ((resp.get("content") or {}).get("application/vnd.api+json") or {}).get("schema")
+    return schema if isinstance(schema, dict) and "$ref" not in schema else None
+
+
+def resource_part(spec: dict, path: str, part: str) -> dict | None:
+    """``data.attributes`` (or another member of the resource object) of the
+    200 response of ``GET path``, for single and list responses alike."""
+    body = success_schema(spec, path)
+    data = ((body or {}).get("properties") or {}).get("data")
+    if not isinstance(data, dict):
+        return None
+    if data.get("type") == "array":
+        data = data.get("items") or {}
+    member = (data.get("properties") or {}).get(part)
+    return member if isinstance(member, dict) and "$ref" not in member else None
