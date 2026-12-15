@@ -8722,12 +8722,9 @@ paths:
       - $ref: '#/components/parameters/PageParam'
       - name: sort
         in: query
-        description: Field to sort by. Only `code` / `name` were verified to work.
+        description: 'Field to sort by: `code` or `name`. Prefix with `-` for descending order.'
         schema:
-          type: string
-          enum:
-          - code
-          - name
+          $ref: '#/components/schemas/CountriesSchema'
         example: name
   /api/v1/countries/{id}:
     get:
@@ -9587,12 +9584,9 @@ paths:
       - $ref: '#/components/parameters/PageParam'
       - name: sort
         in: query
-        description: Field to sort by. Only `code` / `name` were verified to work.
+        description: 'Field to sort by: `code` or `name`. Prefix with `-` for descending order.'
         schema:
-          type: string
-          enum:
-          - code
-          - name
+          $ref: '#/components/schemas/CountriesSchema'
         example: name
   /api/v1/jurisdictions/{id}:
     get:
@@ -11442,6 +11436,13 @@ components:
             self:
               type: string
               format: uri
+    CountriesSchema:
+      type: string
+      enum:
+      - code
+      - name
+      - -code
+      - -name
     AttributesItems:
       type: object
       properties:

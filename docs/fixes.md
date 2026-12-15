@@ -325,7 +325,9 @@ Source: [`src/gleif_openapi/fixes/parameters.py`](../src/gleif_openapi/fixes/par
 Add the `sort` parameter to `/api/v1/lei-records`, `/api/v1/countries` and `/api/v1/jurisdictions`.
 
 Sorting is described only in prose upstream. It works on these three
-endpoints; prefix a field with `-` for descending order.
+endpoints. A field sorts in ascending order; prefixed with `-` it sorts
+in descending order, as in JSON:API. On countries and jurisdictions the
+accepted values are listed as an enum, both directions included.
 
 Source: [`src/gleif_openapi/fixes/parameters.py`](../src/gleif_openapi/fixes/parameters.py)
 
