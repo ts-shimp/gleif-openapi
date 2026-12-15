@@ -1,7 +1,7 @@
 name: Weekly upstream check
 
-# Every Monday at 00:00 UTC (09:00 JST), on demand, and when the checks
-# themselves change on main.
+# Every Monday at 00:00 UTC (09:00 JST), on demand, and when the spec or the
+# checks change on main.
 on:
   schedule:
     - cron: "0 0 * * 1"
@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/weekly.yml
+      - dist/**
       - tests/live/**
       - scripts/check_upstream.py
 
