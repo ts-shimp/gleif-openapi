@@ -102,3 +102,24 @@ def test_default_does_not_mutate_input(upstream):
     before = copy.deepcopy(upstream)
     apply_fixes(upstream, load_profile("default").enabled)
     assert upstream == before
+
+
+def test_every_operation_has_a_unique_operation_id(upstream):
+    from gleif_openapi.fixes._util import operations
+
+    spec = apply_fixes(upstream, load_profile("default").enabled)
+    ids = [op.get("operationId") for _path, _method, op, _item in operations(spec)]
+    assert None not in ids, "an operation has no operationId; add its path to fixes/codegen.py"
+    assert len(ids) == len(set(ids))
+
+
+def test_operation_ids_without_export_path_fix(upstream):
+    from gleif_openapi.fixes._util import operations
+
+    enabled = set(load_profile("default").enabled) - {
+        "export-path-typo",
+        "export-content-types",
+        "export-format-enum",
+    }
+    spec = apply_fixes(upstream, enabled)
+    assert all(op.get("operationId") for _p, _m, op, _i in operations(spec))

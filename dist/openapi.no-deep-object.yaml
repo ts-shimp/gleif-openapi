@@ -26,6 +26,8 @@
 #   - shared-id-parameters
 #   - error-responses
 #   - dedupe-schemas
+#   - operation-ids
+#   - single-tags
 #   - openapi-3-0-3
 # Source and documentation: https://github.com/ts-shimp/gleif-openapi
 # ------------------------------------------------------------------
@@ -423,11 +425,11 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 1 Information (LEI Records)
       description: |-
         Retrieve one specific LEI Record by its identifier (the LEI).
 
          - URLs to retrieve the associated Level 2 (relationship) Data, where available, will be found within 'links' in the response body.
+      operationId: getLeiRecord
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records:
@@ -1921,13 +1923,13 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
       - lei-records
-      - Level 1 Information (LEI Records)
       description: |-
         Retrieve LEI Records by LEI (record resource identifier) or by filtering.
 
          - If no filtering parameters are supplied, this request will return all LEI Records.
 
          - Pagination parameters can be used to manage the large number of data items.
+      operationId: listLeiRecords
   /api/v1/lei-records/{id}/direct-parent-relationship:
     get:
       summary: Direct Parent Relationship(s)
@@ -1996,11 +1998,10 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Parents
       description: Retrieve Relationship Records for the closest Legal Entity/Entities preparing consolidated
         financial statements for this "child" entity, based on the accounting definition of consolidation
         applying to that parent.
+      operationId: getDirectParentRelationship
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-parent-reporting-exception:
@@ -2046,10 +2047,9 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Parents
       description: Retrieve record indicating that the Legal Entity has declined to report a direct accounting
         consolidation parent, based on applicable accounting standards.
+      operationId: getDirectParentReportingException
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-parent-relationship:
@@ -2120,11 +2120,10 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Parents
       description: Retrieve Relationship Records for the furthest Legal Entity/Entities preparing consolidated
         financial statements for this entity, based on the accounting definition of consolidation applying
         to that parent.
+      operationId: getUltimateParentRelationship
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-parent-reporting-exception:
@@ -2170,10 +2169,9 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Parents
       description: Retrieve record indicating that the Legal Entity has declined to report an ultimate
         accounting consolidation parent, based on applicable accounting standards.
+      operationId: getUltimateParentReportingException
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-parent:
@@ -2303,11 +2301,10 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Parents
       description: Retrieve LEI Record for the furthest Legal Entity preparing consolidated financial
         statements for this entity, based on the accounting definition of consolidation applying to that
         parent.
+      operationId: getUltimateParent
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-parent:
@@ -2429,10 +2426,9 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Parents
       description: Retrieve closest Legal Entity preparing consolidated financial statements for this
         entity, based on the accounting definition of consolidation applying to that parent.
+      operationId: getDirectParent
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-child-relationships:
@@ -2963,11 +2959,10 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Children
       description: Retrieve Relationship Records indicating the furthest level Legal Entity/Entities wholly
         consolidated in the consolidated financial statements for this entity (based on the accounting
         definition of consolidation applying to this parent).
+      operationId: listUltimateChildRelationships
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-child-relationships:
@@ -3081,11 +3076,10 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Children
       description: Retrieve Relationship Records indicating the closest level Legal Entity/Entities wholly
         consolidated in the consolidated financial statements for this entity (based on the accounting
         definition of consolidation applying to this parent).
+      operationId: listDirectChildRelationships
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/ultimate-children:
@@ -3212,11 +3206,10 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Children
       description: Retrieve LEI Records for the furthest level Legal Entity/Entities wholly consolidated
         in the consolidated financial statements for this entity (based on the accounting definition of
         consolidation applying to this parent).
+      operationId: listUltimateChildren
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/direct-children:
@@ -3428,10 +3421,9 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Level 2 (Relationship) Information
-      - Children
       description: |
         Retrieve LEI Records for the direct children of this legal entity.
+      operationId: listDirectChildren
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/lei-issuer:
@@ -3541,9 +3533,9 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - LEI Issuer (ManagingLOU)
       description: |
         Retrieve identification and descriptive data of the LEI Issuer that is responsible for administering this LEI registration.
+      operationId: getLeiRecordIssuer
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/associated-entity:
@@ -3658,11 +3650,11 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Related LEI Records
       description: |-
         Retrieve LEI Record for the manager of the legal entity (fund), provided to fully identify this entity, or to place it in an appropriate context.
          - An Associated Entity response contains the one LEI Record for the fund management entity, if available.
          - If an LEI Record has no reported fund management entity, the request will return a resource not found response.
+      operationId: getAssociatedEntity
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/successor-entity:
@@ -3781,8 +3773,8 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Related LEI Records
       description: Retrieve Legal Entity which continues/replaces this registration.
+      operationId: getSuccessorEntity
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/managing-lou:
@@ -3904,9 +3896,9 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - Related LEI Records
       description: |
         Retrieve LEI Record for the LEI Issuer that is responsible for administering this LEI registration.
+      operationId: getManagingLou
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/isins:
@@ -3999,7 +3991,6 @@ paths:
               example: 404 Not Found
       tags:
       - lei-records
-      - ISINs
       description: |-
         Retrieve ISINs reported as issued by the entity identified by this LEI registration.
 
@@ -4018,6 +4009,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listIsins
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-records/{id}/field-modifications:
@@ -4137,6 +4129,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listFieldModifications
     parameters:
     - $ref: '#/components/parameters/LeiRecordId'
   /api/v1/lei-issuers:
@@ -4665,6 +4658,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listLeiIssuers
   /api/v1/lei-issuers/{id}:
     get:
       summary: LEI Issuer By ID
@@ -4714,6 +4708,7 @@ paths:
       - lei-issuers
       description: |
         Retrieve one specific LEI Issuer by its identifier (the organization's LEI).
+      operationId: getLeiIssuer
     parameters:
     - $ref: '#/components/parameters/LeiIssuerId'
   /api/v1/lei-issuers/{id}/jurisdictions:
@@ -4809,6 +4804,7 @@ paths:
       - lei-issuers
       description: |
         Retrieve all jurisdictions for which the LEI Issuer is accredited.
+      operationId: listLeiIssuerJurisdictions
     parameters:
     - $ref: '#/components/parameters/LeiIssuerId'
   /api/v1/vlei-issuers:
@@ -4884,6 +4880,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listVleiIssuers
   /api/v1/vlei-issuers/{id}:
     get:
       summary: vLEI Issuers By ID
@@ -4935,6 +4932,7 @@ paths:
         - **marketingName**: The marketing name of the qualified vLEI Issuer.
         - **website**: The website of the qualified vLEI Issuer.
         - **qualificationDate**: The date the candidate vLEI Issuer was qualified by GLEIF, officially conforming as a qualified vLEI Issuer.
+      operationId: getVleiIssuer
     parameters:
     - $ref: '#/components/parameters/VleiIssuerId'
   /api/v1/fuzzycompletions:
@@ -5037,6 +5035,7 @@ paths:
         | fulltext  | Full Text of LEI Record  | Search in all fields of the Legal Entity's LEI Record  |
         | owns  | Who owns...?  | Search in LEI Records of "child" LEI Records |
         | ownedBy  | Who is owned by...?  | Search in LEI Records of "parent" LEI Records  |
+      operationId: getFuzzyCompletions
   /api/v1/autocompletions:
     get:
       summary: Auto-Completions (Suggested Search Terms)
@@ -5134,6 +5133,7 @@ paths:
         | fulltext  | Full Text of LEI Record  | Search in all fields of the Legal Entity's LEI Record  |
         | owns  | Who owns...?  | Search in LEI Records of "child" LEI Records |
         | ownedBy  | Who is owned by...?  | Search in LEI Records of "parent" LEI Records  |
+      operationId: getAutoCompletions
   /api/v1/fields:
     get:
       summary: Available Data Fields for Filtering
@@ -8538,6 +8538,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listFields
   /api/v1/fields/{id}:
     get:
       summary: Data Field Details By ID
@@ -8635,6 +8636,7 @@ paths:
       tags:
       - fields
       description: Retrieve details of one data field for filtering LEI records.
+      operationId: getField
     parameters:
     - $ref: '#/components/parameters/FieldId'
   /api/v1/countries:
@@ -8777,6 +8779,7 @@ paths:
           - code
           - name
         example: name
+      operationId: listCountries
   /api/v1/countries/{id}:
     get:
       summary: Country Code Details By ID
@@ -8819,6 +8822,7 @@ paths:
       - countries
       description: |
         Retrieve ISO 3166 Country Code details by ISO 3166 Country Code.
+      operationId: getCountry
     parameters:
     - $ref: '#/components/parameters/CountryId'
   /api/v1/entity-legal-forms:
@@ -9053,6 +9057,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listEntityLegalForms
   /api/v1/entity-legal-forms/{id}:
     get:
       summary: Entity Legal Form Details By ID
@@ -9105,6 +9110,7 @@ paths:
       - entity-legal-forms
       description: |
         Retrieve Entity Legal Form by ELF Code.
+      operationId: getEntityLegalForm
     parameters:
     - $ref: '#/components/parameters/EntityLegalFormId'
   /api/v1/official-organizational-roles:
@@ -9428,6 +9434,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listOfficialOrganizationalRoles
   /api/v1/official-organizational-roles/{id}:
     get:
       summary: Official Organizational Roles (OOR) Code List By ID
@@ -9515,6 +9522,7 @@ paths:
       tags:
       - official-organizational-roles
       description: Retrieve Official Organizational Roles (OOR) Code List details by OOR code ID.
+      operationId: getOfficialOrganizationalRole
     parameters:
     - $ref: '#/components/parameters/OfficialOrganizationalRoleId'
   /api/v1/jurisdictions:
@@ -9657,6 +9665,7 @@ paths:
           - code
           - name
         example: name
+      operationId: listJurisdictions
   /api/v1/jurisdictions/{id}:
     get:
       summary: Legal Jurisdiction By ID
@@ -9699,6 +9708,7 @@ paths:
       - jurisdictions
       description: |
         Retrieve jurisdiction by jurisdiction code.
+      operationId: getJurisdiction
     parameters:
     - $ref: '#/components/parameters/JurisdictionId'
   /api/v1/regions:
@@ -9832,6 +9842,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listRegions
   /api/v1/regions/{id}:
     get:
       summary: Region Code Details By ID
@@ -9874,6 +9885,7 @@ paths:
       - regions
       description: |
         Retrieve ISO 3166 Region Code details by ISO 3166 Region Code.
+      operationId: getRegion
     parameters:
     - $ref: '#/components/parameters/RegionId'
   /api/v1/registration-authorities:
@@ -10089,6 +10101,7 @@ paths:
         description: Which page to show, from the total result set. Must be at least 1.
         schema:
           type: integer
+      operationId: listRegistrationAuthorities
   /api/v1/registration-authorities/{id}:
     get:
       summary: Registration Authority Details By ID
@@ -10140,6 +10153,7 @@ paths:
       tags:
       - registration-authorities
       description: Retrieve Registration Authority (RA) by RA List Code.
+      operationId: getRegistrationAuthority
     parameters:
     - $ref: '#/components/parameters/RegistrationAuthorityId'
   /api/v1/registration-agents:
@@ -10277,6 +10291,7 @@ paths:
         Retrieve all Registration Agents that consented to have their information published.
          - This request will return all Registration Agents.
          - The parameters `leiIssuer` (LEI of associated LEI Issuer) and `lei` (LEI of Registration Agent itself) can be used to select specific data items.
+      operationId: listRegistrationAgents
   /api/v1/registration-agents/{id}:
     get:
       summary: Registration Agent By ID
@@ -10346,6 +10361,7 @@ paths:
       tags:
       - registration-agents
       description: Retrieve data for one specific Registration Agent by its unique ID.
+      operationId: getRegistrationAgent
     parameters:
     - $ref: '#/components/parameters/RegistrationAgentId'
   /export/v1/lei-records.{format}:
@@ -10374,6 +10390,7 @@ paths:
                 format: binary
       tags:
       - export
+      operationId: exportLeiRecords
     parameters:
     - name: format
       in: path
@@ -11523,3 +11540,19 @@ components:
             self:
               type: string
               format: uri
+tags:
+- name: lei-records
+- name: field-modifications
+- name: lei-issuers
+- name: vlei-issuers
+- name: fuzzycompletions
+- name: autocompletions
+- name: fields
+- name: countries
+- name: entity-legal-forms
+- name: official-organizational-roles
+- name: jurisdictions
+- name: regions
+- name: registration-authorities
+- name: registration-agents
+- name: export
