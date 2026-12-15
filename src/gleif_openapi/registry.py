@@ -9,8 +9,8 @@ can switch each one on or off through a profile.
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 Spec = dict
 
@@ -29,7 +29,7 @@ class Fix:
     id: str
     category: str
     summary: str
-    func: Callable[["Spec", "Context"], None]
+    func: Callable[[Spec, Context], None]
     requires: tuple[str, ...] = ()
     description: str = ""
 

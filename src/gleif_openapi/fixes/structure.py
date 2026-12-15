@@ -89,6 +89,52 @@ def _guess_name(node: dict, hint: str | None, used_names: set[str]) -> str:
     return name
 
 
+def _count_schemas(node, in_schema: bool, counts: dict[str, int]) -> None:
+    if isinstance(node, dict):
+        if in_schema and "$ref" not in node:
+            key = _canon(node)
+            counts[key] = counts.get(key, 0) + 1
+        for k, v in node.items():
+            _count_schemas(v, in_schema or k == "schema", counts)
+    elif isinstance(node, list):
+        for v in node:
+            _count_schemas(v, in_schema, counts)
+
+
+class _Extractor:
+    """One pass of moving duplicated schemas into components."""
+
+    def __init__(self, schemas: dict, used_names: set[str], duplicates: set[str]):
+        self.schemas = schemas
+        self.used_names = used_names
+        self.duplicates = duplicates
+        self.created: dict[str, str] = {}
+
+    def replace(self, node, in_schema: bool, hint: str | None = None):
+        if isinstance(node, dict):
+            if in_schema and "$ref" not in node:
+                key = _canon(node)
+                if key in self.duplicates and _worth_dedup(node):
+                    if key not in self.created:
+                        name = _guess_name(node, hint, self.used_names)
+                        self.used_names.add(name)
+                        self.created[key] = name
+                        self.schemas[name] = {k: self.replace(v, True, k) for k, v in node.items()}
+                    return {"$ref": f"#/components/schemas/{self.created[key]}"}
+            result = {}
+            for k, v in node.items():
+                if k == "schema":
+                    result[k] = self.replace(v, True, None)
+                elif in_schema:
+                    result[k] = self.replace(v, True, k)
+                else:
+                    result[k] = self.replace(v, False, None)
+            return result
+        if isinstance(node, list):
+            return [self.replace(v, in_schema, hint) for v in node]
+        return node
+
+
 def _dedupe(spec: dict) -> None:
     schemas = components(spec, "schemas")
     used_names = set(schemas)
@@ -97,51 +143,14 @@ def _dedupe(spec: dict) -> None:
     # parents identical to each other.
     for _ in range(6):
         counts: dict[str, int] = {}
-
-        def count(node, in_schema):
-            if isinstance(node, dict):
-                if in_schema and "$ref" not in node:
-                    key = _canon(node)
-                    counts[key] = counts.get(key, 0) + 1
-                for k, v in node.items():
-                    count(v, in_schema or k == "schema")
-            elif isinstance(node, list):
-                for v in node:
-                    count(v, in_schema)
-
-        count(spec["paths"], False)
-        count(schemas, True)
+        _count_schemas(spec["paths"], False, counts)
+        _count_schemas(schemas, True, counts)
         duplicates = {h for h, c in counts.items() if c >= 2}
         if not duplicates:
             break
 
-        created: dict[str, str] = {}
-
-        def replace(node, in_schema, hint=None):
-            if isinstance(node, dict):
-                if in_schema and "$ref" not in node:
-                    key = _canon(node)
-                    if key in duplicates and _worth_dedup(node):
-                        if key not in created:
-                            name = _guess_name(node, hint, used_names)
-                            used_names.add(name)
-                            created[key] = name
-                            schemas[name] = {k: replace(v, True, k) for k, v in node.items()}
-                        return {"$ref": f"#/components/schemas/{created[key]}"}
-                result = {}
-                for k, v in node.items():
-                    if k == "schema":
-                        result[k] = replace(v, True, None)
-                    elif in_schema:
-                        result[k] = replace(v, True, k)
-                    else:
-                        result[k] = replace(v, False, None)
-                return result
-            if isinstance(node, list):
-                return [replace(v, in_schema, hint) for v in node]
-            return node
-
-        spec["paths"] = replace(spec["paths"], False)
+        extractor = _Extractor(schemas, used_names, duplicates)
+        spec["paths"] = extractor.replace(spec["paths"], False)
         # Existing components are the canonical copies: only their children
         # are replaced, never the entry itself (which would make it a
         # reference to itself).
@@ -149,7 +158,7 @@ def _dedupe(spec: dict) -> None:
             node = schemas[name]
             if isinstance(node, dict) and "$ref" not in node:
                 schemas[name] = {
-                    k: replace(v, True, None if k == "schema" else k) for k, v in node.items()
+                    k: extractor.replace(v, True, None if k == "schema" else k) for k, v in node.items()
                 }
 
     if not schemas:
@@ -173,7 +182,9 @@ GENERIC_BASE_WORDS = {
 
 
 def _path_slug(path: str) -> str:
-    segments = [s for s in path.split("/") if s and not s.startswith("{") and s not in ("api", "v1", "export")]
+    segments = [
+        s for s in path.split("/") if s and not s.startswith("{") and s not in ("api", "v1", "export")
+    ]
     slug = "".join(s.title().replace("-", "").replace("_", "") for s in "-".join(segments).split("-"))
     return slug or "Resource"
 

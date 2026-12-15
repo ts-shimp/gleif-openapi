@@ -36,5 +36,7 @@ def render_fixes_markdown() -> str:
         if f.description:
             lines += [inspect.cleandoc(f.description), ""]
         module = f.func.__module__.rsplit(".", 1)[-1]
-        lines.append(f"Source: [`src/gleif_openapi/fixes/{module}.py`](../src/gleif_openapi/fixes/{module}.py)")
+        lines.append(
+            f"Source: [`src/gleif_openapi/fixes/{module}.py`](../src/gleif_openapi/fixes/{module}.py)"
+        )
     return "\n".join(lines) + "\n"

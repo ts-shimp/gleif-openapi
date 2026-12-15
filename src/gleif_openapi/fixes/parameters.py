@@ -26,7 +26,7 @@ def page_deep_object(spec, ctx):
         params = op.get("parameters")
         if not params:
             continue
-        is_page = lambda p: isinstance(p, dict) and p.get("name") in ("page[size]", "page[number]")  # noqa: E731
+        is_page = lambda p: isinstance(p, dict) and p.get("name") in ("page[size]", "page[number]")
         if not any(is_page(p) for p in params):
             continue
         op["parameters"] = [p for p in params if not is_page(p)] + [{"$ref": PAGE_PARAM_REF}]
@@ -98,7 +98,10 @@ LEI_RECORDS_FILTER_SCHEMA = {
             "description": "ISO 3166-1 alpha-2 country code of the legal address.",
             "example": "DE",
         },
-        "entity.expiration.date": {"type": "string", "description": "Expiration date of the entity (YYYYMMDD)."},
+        "entity.expiration.date": {
+            "type": "string",
+            "description": "Expiration date of the entity (YYYYMMDD).",
+        },
         "registration.status": {
             "type": "string",
             "description": "LEI registration status.",
