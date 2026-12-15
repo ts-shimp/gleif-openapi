@@ -21,8 +21,10 @@ gleif-openapi = "gleif_openapi.cli:main"
 
 [dependency-groups]
 dev = [
+    "openapi-core>=0.23.1",
     "openapi-spec-validator>=0.7",
     "pytest>=8",
+    "requests>=2.34.2",
     "ruff>=0.6",
 ]
 
@@ -37,3 +39,6 @@ line-length = 110
 testpaths = ["tests"]
 markers = ["live: sends requests to the live GLEIF API (deselect with -m 'not live')"]
 addopts = "-m 'not live'"
+
+[tool.hatch.build.targets.wheel]
+exclude = ["src/gleif_openapi/upstream/postman-collection.json"]

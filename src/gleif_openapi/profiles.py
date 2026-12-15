@@ -97,11 +97,7 @@ def _resolve(name_or_path: str, fixes: list[Fix], seen: tuple[str, ...]) -> tupl
 
 def check_requirements(enabled: set[str], fixes: list[Fix]) -> None:
     problems = [
-        f"{f.id} requires {req}"
-        for f in fixes
-        if f.id in enabled
-        for req in f.requires
-        if req not in enabled
+        f"{f.id} requires {req}" for f in fixes if f.id in enabled for req in f.requires if req not in enabled
     ]
     if problems:
         raise ProfileError("enabled fixes need fixes that are disabled: " + "; ".join(problems))

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import copy
-from typing import Callable, Iterator
+from collections.abc import Callable, Iterator
 
 LEI_PATTERN = r"^[A-Z0-9]{18}[0-9]{2}$"
 HTTP_METHODS = ("get", "put", "post", "delete", "options", "head", "patch", "trace")

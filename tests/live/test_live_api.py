@@ -1,0 +1,148 @@
+"""Contract tests against the live GLEIF API.
+
+Run with ``pytest -m live``. Every GET operation of the default build is
+called once with example values, and the response is checked against the
+specification:
+
+- ``test_response_matches_spec``: the status code is documented and the body
+  validates against its schema.
+- ``test_no_undocumented_fields``: the body has no field the schema does not
+  describe. This is how new fields added by GLEIF are noticed.
+
+The API allows 60 requests a minute, so requests are spaced out.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import time
+from functools import cache, lru_cache
+from urllib.parse import urlencode
+
+import pytest
+import requests
+from openapi_core import OpenAPI
+from openapi_core.contrib.requests import RequestsOpenAPIRequest, RequestsOpenAPIResponse
+
+from gleif_openapi.pipeline import apply_fixes, load_spec
+from gleif_openapi.profiles import load_profile
+
+pytestmark = pytest.mark.live
+
+BASE_URL = os.environ.get("GLEIF_API_BASE_URL", "https://api.gleif.org")
+MIN_INTERVAL = float(os.environ.get("GLEIF_API_MIN_INTERVAL", "1.1"))
+
+# Operations not called: downloads of the whole result set.
+SKIP = {"/export/v1/lei-records.{format}"}
+
+# Path parameter values for paths whose example is missing or does not
+# exercise the endpoint well. Keys are paths, values are the `id` to use.
+ID_OVERRIDES: dict[str, str] = {}
+
+# Query strings for operations that need them.
+QUERY = {
+    "/api/v1/fuzzycompletions": {"field": "entity.legalName", "q": "Deutsche Bank"},
+    "/api/v1/autocompletions": {"field": "fulltext", "q": "Deutsche Bank"},
+    "/api/v1/lei-records": {"page[size]": "2", "filter[entity.legalAddress.country]": "DE"},
+}
+
+
+@lru_cache(maxsize=1)
+def spec() -> dict:
+    return apply_fixes(load_spec(), load_profile("default").enabled)
+
+
+@lru_cache(maxsize=1)
+def openapi() -> OpenAPI:
+    return OpenAPI.from_dict(spec())
+
+
+def _resolve(node: dict) -> dict:
+    while isinstance(node, dict) and "$ref" in node:
+        section, name = node["$ref"].split("/")[-2:]
+        node = spec()["components"][section][name]
+    return node
+
+
+def _id_example(path: str, op: dict, item: dict) -> str | None:
+    if path in ID_OVERRIDES:
+        return ID_OVERRIDES[path]
+    for p in (item.get("parameters") or []) + (op.get("parameters") or []):
+        p = _resolve(p)
+        if p.get("in") == "path" and p.get("name") == "id":
+            return p.get("example") or (p.get("schema") or {}).get("example")
+    return None
+
+
+def _cases():
+    for path, item in spec()["paths"].items():
+        op = item.get("get")
+        if not op or path in SKIP:
+            continue
+        url_path = path
+        if "{id}" in path:
+            example = _id_example(path, op, item)
+            if not example:
+                continue
+            url_path = path.replace("{id}", str(example))
+        query = QUERY.get(path)
+        if query is None and any(_resolve(p).get("name") == "page" for p in op.get("parameters") or []):
+            query = {"page[size]": "2"}
+        url = BASE_URL + url_path + ("?" + urlencode(query) if query else "")
+        yield pytest.param(path, url, id=path)
+
+
+_last_request = [0.0]
+
+
+@cache
+def fetch(url: str) -> requests.Response:
+    wait = _last_request[0] + MIN_INTERVAL - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    response = requests.get(url, headers={"Accept": "application/vnd.api+json"}, timeout=60)
+    _last_request[0] = time.monotonic()
+    return response
+
+
+@pytest.mark.parametrize("path,url", list(_cases()))
+def test_response_matches_spec(path, url):
+    response = fetch(url)
+    documented = spec()["paths"][path]["get"]["responses"]
+    assert str(response.status_code) in documented or "default" in documented, (
+        f"undocumented status {response.status_code}: {response.text[:300]}"
+    )
+    openapi().validate_response(RequestsOpenAPIRequest(response.request), RequestsOpenAPIResponse(response))
+
+
+def _undocumented(value, schema: dict, where: str, found: list[str]) -> None:
+    schema = _resolve(schema)
+    if isinstance(value, dict):
+        props = schema.get("properties")
+        extra = schema.get("additionalProperties")
+        for key, child in value.items():
+            if isinstance(props, dict) and key in props:
+                _undocumented(child, props[key], f"{where}.{key}", found)
+            elif isinstance(extra, dict):
+                _undocumented(child, extra, f"{where}.{key}", found)
+            elif props is not None and extra is not True:
+                found.append(f"{where}.{key}")
+    elif isinstance(value, list) and "items" in schema:
+        for item in value:
+            _undocumented(item, schema["items"], f"{where}[]", found)
+
+
+@pytest.mark.parametrize("path,url", list(_cases()))
+def test_no_undocumented_fields(path, url):
+    response = fetch(url)
+    if not response.ok:
+        pytest.skip(f"status {response.status_code}")
+    content = spec()["paths"][path]["get"]["responses"][str(response.status_code)].get("content", {})
+    media = re.split(r"\s*;", response.headers.get("Content-Type", ""))[0]
+    schema = (content.get(media) or {}).get("schema")
+    if not schema:
+        pytest.skip(f"no schema for {media}")
+    found: list[str] = []
+    _undocumented(response.json(), schema, "$", found)
+    assert not found, "fields missing from the spec:\n" + "\n".join(sorted(set(found)))

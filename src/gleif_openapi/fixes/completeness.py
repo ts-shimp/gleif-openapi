@@ -61,7 +61,7 @@ def lei_record_attributes(spec, ctx):
     add_missing_properties(spec, {"entity", "registration"}, LEI_RECORD_ATTRIBUTES)
 
 
-_FROM_CHANGELOG = "Listed in GLEIF's \"GLEIF API Changes\" document but missing from the upstream spec."
+_FROM_CHANGELOG = 'Listed in GLEIF\'s "GLEIF API Changes" document but missing from the upstream spec.'
 
 ENTITY_FIELDS = {
     "creationDate": {
@@ -224,8 +224,7 @@ RESPONSE_400 = {
 
 RESPONSE_404 = {
     "description": (
-        "No resource matches the identifier. The body is the plain text "
-        "`404 Not Found`, not JSON."
+        "No resource matches the identifier. The body is the plain text `404 Not Found`, not JSON."
     ),
     "content": {"text/plain": {"schema": {"type": "string"}, "example": "404 Not Found"}},
 }

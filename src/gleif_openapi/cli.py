@@ -9,7 +9,7 @@ from pathlib import Path
 from . import __version__
 from .pipeline import apply_fixes, dump_spec, load_spec
 from .profiles import ProfileError, bundled_profile_names, load_profile
-from .registry import CATEGORIES, all_fixes
+from .registry import all_fixes
 
 
 def _build(args) -> int:
@@ -33,7 +33,9 @@ def _build_all(args) -> int:
     for name in bundled_profile_names():
         profile = load_profile(name)
         filename = "openapi.yaml" if name == "default" else f"openapi.{name}.yaml"
-        (out / filename).write_text(dump_spec(apply_fixes(spec, profile.enabled), name, profile.enabled), encoding="utf-8")
+        (out / filename).write_text(
+            dump_spec(apply_fixes(spec, profile.enabled), name, profile.enabled), encoding="utf-8"
+        )
         print(f"Wrote {out / filename}", file=sys.stderr)
     return 0
 
@@ -73,9 +75,26 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     b = sub.add_parser("build", help="build one specification")
-    b.add_argument("-p", "--profile", default="default", help="bundled profile name or path to a profile YAML (default: default)")
-    b.add_argument("--enable", action="append", default=[], metavar="FIX", help="also apply this fix, category:<name> or all; repeatable")
-    b.add_argument("--disable", action="append", default=[], metavar="FIX", help="do not apply this fix or category:<name>; repeatable")
+    b.add_argument(
+        "-p",
+        "--profile",
+        default="default",
+        help="bundled profile name or path to a profile YAML (default: default)",
+    )
+    b.add_argument(
+        "--enable",
+        action="append",
+        default=[],
+        metavar="FIX",
+        help="also apply this fix, category:<name> or all; repeatable",
+    )
+    b.add_argument(
+        "--disable",
+        action="append",
+        default=[],
+        metavar="FIX",
+        help="do not apply this fix or category:<name>; repeatable",
+    )
     b.add_argument("-i", "--input", help="upstream spec to start from (default: the bundled copy)")
     b.add_argument("-o", "--output", default="-", help="output file, or - for stdout (default)")
     b.set_defaults(func=_build)
