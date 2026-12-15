@@ -36,6 +36,11 @@ jobs:
           name: live-responses
           path: live-responses/
           retention-days: 14
+      # Pushes that change the checks print the responses into the log, for
+      # people (and agents) who cannot download artifacts.
+      - name: Print the responses
+        if: always() && github.event_name == 'push'
+        run: for f in live-responses/*.json; do echo "=== $f"; cat "$f"; echo; done
       - name: Open or update an issue on failure
         if: failure()
         env:
