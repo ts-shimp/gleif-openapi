@@ -18,6 +18,7 @@ Enable or disable any of them with a profile; see the README.
 | [`entity-fields`](#entity-fields) | completeness | Add `creationDate`, `subCategory`, `successorEntities` and `eventGroups` to `entity`. | ✓ |  | ✓ |
 | [`lei-record-relationships`](#lei-record-relationships) | completeness | Add the fund, branch, successor and other relationship links of LEI records. | ✓ |  | ✓ |
 | [`entity-other-names`](#entity-other-names) | completeness | Describe the items of `entity.otherNames` and `entity.transliteratedOtherNames`. | ✓ |  | ✓ |
+| [`lei-record-optional-fields`](#lei-record-optional-fields) | correctness | Mark the fields that are optional in the LEI data format (CDF) as nullable in LEI records. | ✓ | ✓ | ✓ |
 | [`nullable-attributes`](#nullable-attributes) | correctness | Mark attributes nullable where the live API returns `null` (for example `jurisdictions.name`). | ✓ | ✓ | ✓ |
 | [`resource-attributes`](#resource-attributes) | completeness | Add attributes and relationships missing from fields, regions and LEI issuers. | ✓ |  | ✓ |
 | [`id-path-patterns`](#id-path-patterns) | validation | Add a `pattern` to every `{id}` path parameter (LEI, country code, RA code, ...). | ✓ |  | ✓ |
@@ -173,14 +174,26 @@ Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/c
 ## entity-other-names
 
 *Category: completeness*
-  
-*Requires: `unify-lei-records`*
 
 Describe the items of `entity.otherNames` and `entity.transliteratedOtherNames`.
 
 Upstream's examples have empty `otherNames` arrays, so the item schema
 is empty or lacks `language`. Live records contain objects with `name`,
 `language` and `type`.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
+## lei-record-optional-fields
+
+*Category: correctness*
+
+Mark the fields that are optional in the LEI data format (CDF) as nullable in LEI records.
+
+Upstream marks a field nullable only when its example was `null`, so
+fields such as `entity.registeredAs` or `registration.validatedAs`, which
+many entities do not have, are declared as always present. These fields
+are optional in GLEIF's Common Data File format, and the API returns
+`null` for them.
 
 Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
 
@@ -207,7 +220,8 @@ Seen on the live API but missing upstream:
 - fields: `jsonPath` and `xpath`, where the field is found in the JSON
   and XML formats (`null` for some fields);
 - regions: `names`, the region's names in local languages;
-- LEI issuers: the `fundJurisdictions` relationship.
+- LEI issuers: the `fundJurisdictions` relationship, and
+  `isAccreditedForFunds` on their accredited jurisdictions.
 
 Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
 

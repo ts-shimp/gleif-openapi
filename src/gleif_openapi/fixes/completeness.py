@@ -339,7 +339,6 @@ _OTHER_NAME = {
     "entity-other-names",
     category="completeness",
     summary="Describe the items of `entity.otherNames` and `entity.transliteratedOtherNames`.",
-    requires=["unify-lei-records"],
 )
 def entity_other_names(spec, ctx):
     """Upstream's examples have empty `otherNames` arrays, so the item schema
@@ -468,7 +467,8 @@ def resource_attributes(spec, ctx):
     - fields: `jsonPath` and `xpath`, where the field is found in the JSON
       and XML formats (`null` for some fields);
     - regions: `names`, the region's names in local languages;
-    - LEI issuers: the `fundJurisdictions` relationship.
+    - LEI issuers: the `fundJurisdictions` relationship, and
+      `isAccreditedForFunds` on their accredited jurisdictions.
     """
     additions = {
         "fields": {
@@ -498,6 +498,14 @@ def resource_attributes(spec, ctx):
                 }
             }
         },
+        "lei-issuers/{id}/jurisdictions": {
+            "attributes": {
+                "isAccreditedForFunds": {
+                    "type": "boolean",
+                    "description": "Whether the issuer may also issue LEIs to funds in this jurisdiction.",
+                }
+            }
+        },
         "lei-issuers": {
             "relationships": {
                 "fundJurisdictions": {
@@ -511,7 +519,7 @@ def resource_attributes(spec, ctx):
         },
     }
     for resource, parts in additions.items():
-        paths = [f"/api/v1/{resource}", f"/api/v1/{resource}/{{id}}"]
+        paths = [f"/api/v1/{resource}"] + ([] if "{id}" in resource else [f"/api/v1/{resource}/{{id}}"])
         if resource == "lei-issuers":
             paths.append("/api/v1/lei-records/{id}/lei-issuer")
         for path in paths:
@@ -522,3 +530,69 @@ def resource_attributes(spec, ctx):
                 target.setdefault("properties", {})
                 for name, schema in props.items():
                     target["properties"].setdefault(name, copy.deepcopy(schema))
+
+
+# Elements that are optional in the LEI Common Data File (CDF 3.1) format
+# and therefore `null` in the API when a record does not have them.
+# Paths are relative to an LEI record's `attributes`.
+CDF_OPTIONAL = [
+    "entity.legalName.language",
+    "entity.registeredAt.id",
+    "entity.registeredAt.other",
+    "entity.registeredAs",
+    "entity.category",
+    "entity.subCategory",
+    "entity.legalForm.id",
+    "entity.legalForm.other",
+    "entity.associatedEntity.lei",
+    "entity.associatedEntity.name",
+    "entity.expiration.date",
+    "entity.expiration.reason",
+    "entity.successorEntity.lei",
+    "entity.successorEntity.name",
+    "entity.creationDate",
+    "registration.validatedAt.id",
+    "registration.validatedAt.other",
+    "registration.validatedAs",
+]
+CDF_OPTIONAL_ADDRESS = [
+    "language",
+    "addressNumber",
+    "addressNumberWithinBuilding",
+    "mailRouting",
+    "region",
+    "postalCode",
+]
+
+
+@fix(
+    "lei-record-optional-fields",
+    category="correctness",
+    summary="Mark the fields that are optional in the LEI data format (CDF) as nullable in LEI records.",
+)
+def lei_record_optional_fields(spec, ctx):
+    """Upstream marks a field nullable only when its example was `null`, so
+    fields such as `entity.registeredAs` or `registration.validatedAs`, which
+    many entities do not have, are declared as always present. These fields
+    are optional in GLEIF's Common Data File format, and the API returns
+    `null` for them."""
+
+    def get(schema, dotted):
+        for key in dotted.split("."):
+            schema = ((schema or {}).get("properties") or {}).get(key)
+        return schema if isinstance(schema, dict) else None
+
+    def callback(schema):
+        if not {"entity", "registration"} <= schema["properties"].keys():
+            return
+        for dotted in CDF_OPTIONAL:
+            target = get(schema, dotted)
+            if target is not None:
+                target["nullable"] = True
+        for address in ("legalAddress", "headquartersAddress"):
+            for field in CDF_OPTIONAL_ADDRESS:
+                target = get(schema, f"entity.{address}.{field}")
+                if target is not None:
+                    target["nullable"] = True
+
+    walk_object_schemas(spec["paths"], callback)

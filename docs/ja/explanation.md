@@ -209,6 +209,25 @@ filter[registration.status]=LAPSED
 - `openapi: 3.0.0` → `3.0.3`(3.0系の最新パッチバージョン)に更新しました。3.1への移行も検討しましたが、`nullable` の扱いなど破壊的な変更を伴うため、今回は安全のため見送りました。将来的な改善候補として記録しておきます。
 - エクスポートAPI(`/export/v1/lei-records.{format}`)のレスポンスに、フォーマットごとのContent-Type(`text/csv`, `application/xml` など)を明記しました。
 
+## 7. 実 API との自動照合で見つかった差分
+
+GitHub Actions で全 GET エンドポイントを実際に呼び出し、レスポンスを仕様書と機械的に照合する仕組み(契約テスト)を作りました。初回の実行で 37 件の不一致が見つかり、以下の修正を追加・訂正しています。
+
+- **LEI レコードのスキーマの統一**(`unify-lei-records`)
+  原本はエンドポイントごとに1つの例からスキーマを作っているため、同じ「LEI レコード」でも場所によって項目や `nullable` の有無がバラバラでした。全バリエーションの「和集合」を取り、どこでも同じスキーマになるようにしました。結果として `$ref` での共通化も進み、コード生成では1つのクラスになります。
+- **CDF で任意項目のフィールドを `nullable` に**(`lei-record-optional-fields`)
+  `entity.registeredAs` や `registration.validatedAs` など、LEI のデータ形式(CDF)で任意とされている項目は、実際に `null` が返ります。
+- **その他の `null` 許容**(`nullable-attributes`、`jsonapi-meta-and-links`)
+  `jurisdictions` の `name`、ページ情報の `from` / `to`(結果が0件のとき)などです。
+- **誤った `format` の削除**(`bogus-formats`)
+  郵便番号や登記番号に `utc-millisec`(タイムスタンプ)や `color` という形式が付いていました。例の値から形式を推測するツールの誤りと考えられます。
+- **未記載の項目の追加**(`lei-record-attributes`、`resource-attributes`、`entity-other-names`、`jsonapi-meta-and-links`)
+  `permid`、`openSupplyHub`、`meta.goldenCopy.publishDate`、`fields` の `jsonPath` / `xpath`、`regions` の `names`、LEI 発行機関の `fundJurisdictions` などです。
+- **以前の改良の誤りの訂正**
+  - `mic` は文字列ではなく配列でした(`lei-record-attributes`)。
+  - 存在しない ID に対する 404 の本文は、プレーンテキストではなく JSON:API 形式のエラーでした。プレーンテキストになるのは一部の不正なパスのときだけです(`error-responses`)。
+  - `{id}` パラメータの共通化で、LEI 発行機関のパスに LEI レコードの例が付いてしまっていました。リソースごとに1つ(`LeiRecordId`、`LeiIssuerId` など)に分けました(`shared-id-parameters`)。
+
 ## 検証方法
 
 1. `openapi-spec-validator` ライブラリを使い、OpenAPI 3.0 の公式JSON Schemaに対して検証しています。原本 `original.yaml` には1件のバリデーションエラー(空の `responses`)がありますが、生成物はすべてエラー0件です。テスト(`tests/test_build.py`)では、全プロファイルに加えて「修正を1つだけ外した場合」「修正を1つだけ適用した場合」もすべて検証しています。
