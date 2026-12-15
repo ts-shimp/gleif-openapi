@@ -14,6 +14,7 @@
 #   - entity-fields
 #   - lei-record-relationships
 #   - entity-other-names
+#   - lei-record-optional-fields
 #   - nullable-attributes
 #   - resource-attributes
 #   - id-path-patterns
@@ -4765,6 +4766,9 @@ paths:
                               format: date-time
                             endDate:
                               nullable: true
+                            isAccreditedForFunds:
+                              type: boolean
+                              description: Whether the issuer may also issue LEIs to funds in this jurisdiction.
               example:
                 meta:
                   pagination:
@@ -10567,11 +10571,13 @@ components:
           type: string
         postalCode:
           type: string
+          nullable: true
     AuthorityReference:
       type: object
       properties:
         id:
           type: string
+          nullable: true
         other:
           nullable: true
     AuthorityReference2:
@@ -10579,17 +10585,10 @@ components:
       properties:
         id:
           type: string
-        other:
-          nullable: true
-          type: string
-    AuthorityReference3:
-      type: object
-      properties:
-        id:
-          type: string
           nullable: true
         other:
           nullable: true
+          type: string
     PaginationMeta:
       type: object
       properties:
@@ -10748,6 +10747,7 @@ components:
           $ref: '#/components/schemas/AuthorityReference'
         registeredAs:
           type: string
+          nullable: true
         jurisdiction:
           type: string
         category:
@@ -10819,9 +10819,10 @@ components:
         corroborationLevel:
           type: string
         validatedAt:
-          $ref: '#/components/schemas/AuthorityReference3'
+          $ref: '#/components/schemas/AuthorityReference'
         validatedAs:
           type: string
+          nullable: true
         otherValidationAuthorities:
           type: array
           items:

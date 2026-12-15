@@ -22,6 +22,7 @@ ORDER = [
     "entity-fields",
     "lei-record-relationships",
     "entity-other-names",
+    "lei-record-optional-fields",
     "nullable-attributes",
     "resource-attributes",
     # validation
