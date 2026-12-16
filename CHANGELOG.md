@@ -1,13 +1,40 @@
 # Changelog
 
-## Unreleased
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
 
-- First version, migrated from `gleif-api-mod`. The default profile produces the
-  same specification as before, with descriptions in English.
-- Every modification is now a fix with an ID; profiles choose which fixes run.
-- Bundled profiles: `default`, `minimal`, `no-deep-object`.
-- Weekly contract tests against the live API and a watch on GLEIF's documentation.
-- Fixes from the first live run: `unify-lei-records`, `lei-record-optional-fields`,
-  `entity-other-names`, `jsonapi-meta-and-links`, `nullable-attributes`,
-  `resource-attributes`, `bogus-formats`; `mic` is an array; 404 bodies are JSON:API
-  errors; one `{id}` parameter per resource.
+## [0.1.0] - 2026-12-16
+
+First release. Migrated from `gleif-api-mod`.
+
+### Added
+
+- Every modification of the upstream specification is a fix with an ID and a
+  category; profiles choose which fixes run (`gleif-openapi build`, `list`,
+  `profiles`, `build-all`, `docs`).
+- Bundled profiles: `default` (all 29 fixes), `minimal` (obvious errors only)
+  and `no-deep-object` (for generators that handle `style: deepObject` poorly).
+  The built files are in `dist/` and attached to the release.
+- `codegen` fixes: an `operationId` for every operation, and one tag per
+  operation.
+- `sort` accepts descending values (`-code`, `-name`) in its enum.
+- Fixes found by checking the live API: `unify-lei-records`,
+  `lei-record-optional-fields`, `entity-other-names`, `jsonapi-meta-and-links`,
+  `nullable-attributes`, `resource-attributes`, `bogus-formats`.
+- Offline tests validating every profile and every fix, and live contract
+  tests against `api.gleif.org`, run weekly, on changes to the spec and on pull
+  requests.
+- A weekly watch on GLEIF's Postman documentation.
+- README in English and Japanese, fix catalogue (`docs/fixes.md`) and a
+  Japanese explanation for beginners (`docs/ja/explanation.md`).
+
+### Changed (compared with `gleif-api-mod`)
+
+- Descriptions are in English.
+- `mic` is an array of strings, not a string.
+- 404 responses are JSON:API errors; plain text only for some malformed paths.
+- The `{id}` path parameter is defined once per resource (`LeiRecordId`,
+  `LeiIssuerId`, ...).
+
+[0.1.0]: https://github.com/ts-shimp/gleif-openapi/releases/tag/v0.1.0
