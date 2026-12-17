@@ -123,3 +123,15 @@ def test_operation_ids_without_export_path_fix(upstream):
     }
     spec = apply_fixes(upstream, enabled)
     assert all(op.get("operationId") for _p, _m, op, _i in operations(spec))
+
+
+def test_every_schema_has_a_chosen_name(upstream):
+    """Fails when upstream changed so that a schema no longer matches its
+    anchor in `fixes/codegen.py` (`SCHEMA_NAMES`), or a new schema got only
+    an automatic name such as `ItemsAttributes8`."""
+    from gleif_openapi.fixes.codegen import FIXED_SCHEMA_NAMES, SCHEMA_NAMES
+
+    spec = apply_fixes(upstream, load_profile("default").enabled)
+    names = set(spec["components"]["schemas"])
+    assert set(SCHEMA_NAMES) - names == set(), "these SCHEMA_NAMES anchors no longer match"
+    assert names - set(SCHEMA_NAMES) - FIXED_SCHEMA_NAMES == set(), "add these schemas to SCHEMA_NAMES"

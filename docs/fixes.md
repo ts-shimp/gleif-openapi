@@ -33,6 +33,7 @@ Enable or disable any of them with a profile; see the README.
 | [`shared-id-parameters`](#shared-id-parameters) | structure | Define the `{id}` path parameter once per resource in `components/parameters`. | ✓ |  | ✓ |
 | [`error-responses`](#error-responses) | completeness | Add the 400 and 404 error responses observed on the live API. | ✓ |  | ✓ |
 | [`dedupe-schemas`](#dedupe-schemas) | structure | Move identical inline schemas into `components/schemas` and reference them with `$ref`. | ✓ |  | ✓ |
+| [`schema-names`](#schema-names) | codegen | Give component schemas names that say what they are, such as `LeiRecord` or `CountryAttributes`. | ✓ |  | ✓ |
 | [`operation-ids`](#operation-ids) | codegen | Give every operation an `operationId` such as `getLeiRecord` or `listDirectChildren`. | ✓ |  | ✓ |
 | [`single-tags`](#single-tags) | codegen | Keep one tag per operation (its resource) and declare the tags at the top level. | ✓ |  | ✓ |
 | [`openapi-3-0-3`](#openapi-3-0-3) | version | Declare OpenAPI 3.0.3 (the latest 3.0 patch release) instead of 3.0.0. | ✓ |  | ✓ |
@@ -400,6 +401,26 @@ shapes (`Address`, `PaginationMeta`, ...) or from where the schema is
 used.
 
 Source: [`src/gleif_openapi/fixes/structure.py`](../src/gleif_openapi/fixes/structure.py)
+
+## schema-names
+
+*Category: codegen*
+  
+*Requires: `dedupe-schemas`*
+
+Give component schemas names that say what they are, such as `LeiRecord` or `CountryAttributes`.
+
+`dedupe-schemas` names the schemas it creates automatically, after the
+key or path where they first appear, and adds a number when a name is
+taken: `LeiRecordsSchema2`, `SchemaData`, `ItemsAttributes4`. Code
+generators turn these into class names, and the numbers can change when
+upstream adds a schema. Each schema is now named after what it is
+(`LeiRecordListResponse`, `LeiRecord`, `EntityLegalFormAttributes`),
+looked up from where it is used, so the names stay the same as long as
+the API's structure does. A schema this table does not know keeps its
+automatic name.
+
+Source: [`src/gleif_openapi/fixes/codegen.py`](../src/gleif_openapi/fixes/codegen.py)
 
 ## operation-ids
 
