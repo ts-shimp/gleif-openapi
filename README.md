@@ -53,7 +53,7 @@ each fix. In short:
 
 ## Build your own
 
-Requires Python 3.10+.
+Requires Python 3.11+.
 
 ```bash
 pip install git+https://github.com/ts-shimp/gleif-openapi

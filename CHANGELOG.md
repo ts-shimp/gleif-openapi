@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format follows
   is `EntityLegalFormAttributes`. The filter schemas use the singular
   (`LeiRecordFilter`, `CountryFilter`, ...).
 
+### Changed
+
+- Python 3.11 or later is required. Python 3.10 reached its end of life on
+  2026-10-01. CI tests every supported version, 3.11 to 3.15.
+
 ## [0.1.0] - 2026-12-16
 
 First release. Migrated from `gleif-api-mod`.
