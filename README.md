@@ -47,9 +47,9 @@ each fix. In short:
 - **Structure**: identical inline schemas moved to `components` and shared
   with `$ref`.
 - **Codegen**: an `operationId` for every operation, one tag per operation,
-  and schema names that say what they are (`LeiRecord`,
-  `LeiRecordListResponse`, `CountryAttributes`), so generated classes and
-  methods get readable, stable names.
+  and a named component for every object and enum, with names that say what
+  they are (`LeiRecord`, `LeiRecordListResponse`, `CountryResponse`), so
+  generated classes and methods get readable, stable names.
 
 ## Build your own
 

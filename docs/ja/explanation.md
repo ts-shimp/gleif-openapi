@@ -200,16 +200,21 @@ filter[registration.status]=LAPSED
 
 これにより、「同じ情報を直す時に1箇所直せば済む」状態になりました。あわせて、同じく重複していた `id` パスパラメータや `page` パラメータも `components/parameters` に集約しています。
 
-切り出した部品の名前は、2段階で決めています。
+切り出した部品の名前は、3段階で決めています。
 
 1. **自動命名(`dedupe-schemas`)**: 部品が最初に使われている場所(キー名・パス・親スキーマ)から機械的に名前を付けます。同じ名前がすでにあれば `2`、`3` と番号を付けるため、`LeiRecordsSchema2` や `ItemsAttributes4` のような、意味の読み取れない名前になります。
 2. **意味のある名前への置き換え(`schema-names`)**: 「どこで使われているか」と「付けたい名前」の対応表(`fixes/codegen.py` の `SCHEMA_NAMES`)を使い、`LeiRecordListResponse`(LEIレコード一覧のレスポンス)、`LeiRecord`(LEIレコード1件)、`CountryAttributes`(国の属性)のような名前に置き換えます。
+3. **残りのインラインオブジェクトの切り出し(`inline-schema-names`)**: 重複していないために 1〜2 で部品にならなかったオブジェクトや列挙型(`enum`)も、別の対応表(`INLINE_SCHEMA_NAMES`)で名前を付けて `components` に移します。各エンドポイントのレスポンス全体(`CountryResponse` など)、`links`(`SelfLinks`)、`meta`(`GoldenCopyMeta`、`PageMeta`)、リレーションシップ(`RelatedRelationship`)などです。
 
 対応表は「自動で付いた名前」ではなく「使われている場所」で部品を指定しています。たとえば `LeiRecord` は「`LeiRecordResponse` の `data`」、`LeiRecordAttributes` は「`LeiRecord` の `attributes`」です。こうしておくと、上流の仕様書に部品が増えて自動命名の番号がずれても、APIの構造が変わらない限り同じ名前が付きます。
 
 名前は JSON:API の用語に合わせ、リソース本体は `<リソース名>`、その属性は `<リソース名>Attributes`、1件を返すレスポンスは `<リソース名>Response`、一覧を返すレスポンスは `<リソース名>ListResponse` としています。コード生成ツールはこれらをそのままクラス名にするため、生成されたコードが読みやすくなります。
 
-対応表にない部品が上流に増えた場合は自動命名の名前のまま残り、テスト(`test_every_schema_has_a_chosen_name`)が失敗して知らせます。
+3 を行う理由は、コード生成ツールがインラインのオブジェクトにプロパティ名からクラス名を付けるためです。たとえば `links` という名前のオブジェクトがあちこちにあると `Links`、`Links2`、…… と番号が付き、`lei-issuer` というリレーションシップには `LeiIssuer` という名前が付いて、本物の LEI 発行機関のクラスが `LeiIssuer1` になってしまいます。すべてを名前付きの部品にしておけば、どのコード生成ツールを使っても同じ、意味のあるクラス名になります。
+
+同じリソースでも、一覧と1件取得とでオリジナルの記述が少し違う(片方だけ `nullable` になっている、片方にだけ項目がある)場合は、両方を受け入れる形にまとめて1つの部品にしています。
+
+対応表にない部品が上流に増えた場合は自動命名の名前のまま残るか、インラインのまま残ります。そのときはテスト(`test_every_schema_has_a_chosen_name`、`test_no_inline_object_is_left`)が失敗して知らせます。
 
 ## 6. その他の改良
 

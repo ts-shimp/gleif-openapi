@@ -14,6 +14,14 @@ All notable changes to this project are documented here. The format follows
   `LeiRecordListResponse`, `SchemaData` is `LeiRecord` and `ItemsAttributes4`
   is `EntityLegalFormAttributes`. The filter schemas use the singular
   (`LeiRecordFilter`, `CountryFilter`, ...).
+- `inline-schema-names` fix (`codegen`): the objects and enums that were
+  still inline (response bodies, `links`, `meta`, relationships, enums) are
+  named components, such as `CountryResponse`, `SelfLinks`, `GoldenCopyMeta`
+  and `RelatedRelationship`. Code generators no longer invent numbered class
+  names such as `Links9` or `LeiIssuer1`. Where upstream describes a resource
+  differently in its list and single responses, the component accepts both.
+  The `/api/v1/fields` schemas are named `FieldDefinition...`, since `Field`
+  clashes with names in common libraries (Pydantic's `Field`).
 
 ### Changed
 

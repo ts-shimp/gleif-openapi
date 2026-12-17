@@ -27,6 +27,7 @@
 #   - error-responses
 #   - dedupe-schemas
 #   - schema-names
+#   - inline-schema-names
 #   - operation-ids
 #   - single-tags
 #   - openapi-3-0-3
@@ -3436,56 +3437,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          lei:
-                            type: string
-                          name:
-                            type: string
-                          marketingName:
-                            type: string
-                          reportingName:
-                            type: string
-                          website:
-                            type: string
-                            format: uri
-                          organizationType:
-                            type: string
-                          shortDescription:
-                            type: string
-                          legalDomicile:
-                            type: string
-                          accreditationDate:
-                            type: string
-                            format: date-time
-                      relationships:
-                        $ref: '#/components/schemas/LeiIssuerRelationships'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
-                  meta:
-                    type: object
-                    properties:
-                      goldenCopy:
-                        type: object
-                        description: The GLEIF Golden Copy the data was taken from.
-                        properties:
-                          publishDate:
-                            type: string
-                            format: date-time
+                $ref: '#/components/schemas/LeiRecordIssuerResponse'
               example:
                 data:
                   type: lei-issuers
@@ -3912,44 +3864,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    $ref: '#/components/schemas/ListMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                          - isins
-                        id:
-                          type: string
-                          format: uuid
-                          description: Unique ID of the ISIN-LEI mapping, assigned by GLEIF.
-                        attributes:
-                          type: object
-                          properties:
-                            lei:
-                              type: string
-                              pattern: ^[A-Z0-9]{18}[0-9]{2}$
-                            isin:
-                              type: string
-                              pattern: ^[A-Z]{2}[A-Z0-9]{9}[0-9]$
-                              description: ISO 6166 ISIN code.
-                          required:
-                          - lei
-                          - isin
-                      required:
-                      - type
-                      - id
-                      - attributes
-                required:
-                - data
+                $ref: '#/components/schemas/IsinListResponse'
               example:
                 meta:
                   pagination:
@@ -4022,41 +3937,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            lei:
-                              type: string
-                            recordType:
-                              type: string
-                            modificationType:
-                              type: string
-                            field:
-                              type: string
-                            date:
-                              type: string
-                              format: date-time
-                            valueOld:
-                              nullable: true
-                            valueNew:
-                              type: string
-                            context:
-                              nullable: true
-                  meta:
-                    $ref: '#/components/schemas/ListMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
+                $ref: '#/components/schemas/FieldModificationListResponse'
               example:
                 data:
                 - type: field-modifications
@@ -4142,19 +4023,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/LeiIssuer'
+                $ref: '#/components/schemas/LeiIssuerListResponse'
               example:
                 meta:
                   pagination:
@@ -4669,10 +4538,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/LeiIssuer'
+                $ref: '#/components/schemas/LeiIssuerResponse'
               example:
                 data:
                   type: lei-issuers
@@ -4721,50 +4587,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type: string
-                        format: uri
-                      prev:
-                        type: string
-                      next:
-                        type: string
-                      last:
-                        type: string
-                        format: uri
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            countryCode:
-                              type: string
-                            accreditedAs:
-                              type: string
-                            startDate:
-                              type: string
-                              format: date-time
-                            endDate:
-                              nullable: true
-                            isAccreditedForFunds:
-                              type: boolean
-                              description: Whether the issuer may also issue LEIs to funds in this jurisdiction.
+                $ref: '#/components/schemas/LeiIssuerJurisdictionListResponse'
               example:
                 meta:
                   pagination:
@@ -4817,19 +4640,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/VleiIssuer'
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
+                $ref: '#/components/schemas/VleiIssuerListResponse'
               example:
                 data:
                 - type: vlei-issuers
@@ -4891,10 +4702,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/VleiIssuer'
+                $ref: '#/components/schemas/VleiIssuerResponse'
               example:
                 data:
                   type: vlei-issuers
@@ -4945,12 +4753,7 @@ paths:
         description: 'The following fields are supported: ''entity.legalName'', ''fulltext'', ''owns'',
           ''ownedBy''.'
         schema:
-          type: string
-          enum:
-          - entity.legalName
-          - fulltext
-          - owns
-          - ownedBy
+          $ref: '#/components/schemas/FuzzyCompletionField'
         example: entity.legalName
         required: true
       - name: q
@@ -4968,25 +4771,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            value:
-                              type: string
-                        relationships:
-                          type: object
-                          properties:
-                            lei-records:
-                              $ref: '#/components/schemas/LeiRecordRelationship'
+                $ref: '#/components/schemas/FuzzyCompletionListResponse'
               examples:
                 Succesful Request with HTTP Response Code 200:
                   value:
@@ -5045,11 +4830,7 @@ paths:
         in: query
         description: 'The following fields are supported: ''fulltext'', ''owns'', ''ownedBy''.'
         schema:
-          type: string
-          enum:
-          - fulltext
-          - owns
-          - ownedBy
+          $ref: '#/components/schemas/AutocompletionField'
         example: fulltext
         required: true
       - name: q
@@ -5066,27 +4847,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            value:
-                              type: string
-                            highlighting:
-                              type: string
-                        relationships:
-                          type: object
-                          properties:
-                            lei-records:
-                              $ref: '#/components/schemas/LeiRecordRelationship'
+                $ref: '#/components/schemas/AutocompletionListResponse'
               example:
                 data:
                 - type: autocompletions
@@ -5144,60 +4905,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            field:
-                              type: string
-                            label:
-                              type: string
-                            data_type:
-                              type: string
-                            enum:
-                              nullable: true
-                            resource:
-                              nullable: true
-                            sortable:
-                              type: boolean
-                            operators:
-                              type: array
-                              items:
-                                type: string
-                              nullable: true
-                            contexts:
-                              type: array
-                              items:
-                                type: string
-                            jsonPath:
-                              nullable: true
-                            xpath:
-                              type: string
-                              nullable: true
-                              description: XPath of the field in the XML (CDF) format.
-                        links:
-                          type: object
-                          properties:
-                            self:
-                              type: string
-                              format: uri
+                $ref: '#/components/schemas/FieldDefinitionListResponse'
               example:
                 meta:
                   pagination:
@@ -8549,56 +8257,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          field:
-                            type: string
-                          label:
-                            type: string
-                          data_type:
-                            type: string
-                          enum:
-                            nullable: true
-                          resource:
-                            nullable: true
-                          sortable:
-                            type: boolean
-                          operators:
-                            type: array
-                            items:
-                              type: string
-                            nullable: true
-                          contexts:
-                            type: array
-                            items:
-                              type: string
-                          jsonPath:
-                            type: string
-                            nullable: true
-                            description: JSONPath of the field in the JSON format.
-                            example: $.entity.legalName.name
-                          xpath:
-                            type: string
-                            nullable: true
-                            description: XPath of the field in the XML (CDF) format.
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/FieldDefinitionResponse'
               example:
                 data:
                   type: fields
@@ -8649,19 +8308,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Country'
+                $ref: '#/components/schemas/CountryListResponse'
               example:
                 meta:
                   pagination:
@@ -8787,10 +8434,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Country'
+                $ref: '#/components/schemas/CountryResponse'
               example:
                 data:
                   type: countries
@@ -8832,19 +8476,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/EntityLegalForm'
+                $ref: '#/components/schemas/EntityLegalFormListResponse'
               example:
                 meta:
                   pagination:
@@ -9065,10 +8697,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/EntityLegalForm'
+                $ref: '#/components/schemas/EntityLegalFormResponse'
               example:
                 data:
                   type: entity-legal-forms
@@ -9120,54 +8749,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            code:
-                              type: string
-                            country:
-                              type: string
-                            jurisdiction:
-                              nullable: true
-                            countryCode:
-                              type: string
-                            subdivisionCode:
-                              nullable: true
-                            dateCreated:
-                              type: string
-                              format: date
-                            status:
-                              type: string
-                            elfCode:
-                              type: string
-                            names:
-                              type: array
-                              items:
-                                $ref: '#/components/schemas/OfficialOrganizationalRoleName'
-                        links:
-                          type: object
-                          properties:
-                            self:
-                              type: string
-                              format: uri
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
+                $ref: '#/components/schemas/OfficialOrganizationalRoleListResponse'
               example:
                 data:
                 - type: official-organizational-roles
@@ -9442,45 +9024,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          code:
-                            type: string
-                          country:
-                            type: string
-                          jurisdiction:
-                            type: string
-                          countryCode:
-                            type: string
-                          subdivisionCode:
-                            type: string
-                          dateCreated:
-                            type: string
-                            format: date
-                          status:
-                            type: string
-                          elfCode:
-                            type: string
-                          names:
-                            type: array
-                            items:
-                              $ref: '#/components/schemas/OfficialOrganizationalRoleName'
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/OfficialOrganizationalRoleResponse'
               example:
                 data:
                   type: official-organizational-roles
@@ -9532,19 +9076,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Jurisdiction'
+                $ref: '#/components/schemas/JurisdictionListResponse'
               example:
                 meta:
                   pagination:
@@ -9670,10 +9202,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Jurisdiction'
+                $ref: '#/components/schemas/JurisdictionResponse'
               example:
                 data:
                   type: jurisdictions
@@ -9715,19 +9244,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Region'
+                $ref: '#/components/schemas/RegionListResponse'
               example:
                 meta:
                   pagination:
@@ -9847,10 +9364,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Region'
+                $ref: '#/components/schemas/RegionResponse'
               example:
                 data:
                   type: regions
@@ -9892,19 +9406,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  meta:
-                    type: object
-                    properties:
-                      pagination:
-                        $ref: '#/components/schemas/PaginationMeta'
-                  links:
-                    $ref: '#/components/schemas/PaginationLinks'
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/RegistrationAuthority'
+                $ref: '#/components/schemas/RegistrationAuthorityListResponse'
               example:
                 meta:
                   pagination:
@@ -10106,10 +9608,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/RegistrationAuthority'
+                $ref: '#/components/schemas/RegistrationAuthorityResponse'
               example:
                 data:
                   type: registration-authorities
@@ -10160,37 +9659,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                        id:
-                          type: string
-                        attributes:
-                          type: object
-                          properties:
-                            name:
-                              type: string
-                            lei:
-                              nullable: true
-                            leiIssuer:
-                              type: string
-                            websites:
-                              type: array
-                              items:
-                                type: string
-                                format: uri
-                        links:
-                          type: object
-                          properties:
-                            self:
-                              type: string
-                              format: uri
+                $ref: '#/components/schemas/RegistrationAgentListResponse'
               examples:
                 Registration Agents:
                   value:
@@ -10296,35 +9765,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                      id:
-                        type: string
-                      attributes:
-                        type: object
-                        properties:
-                          name:
-                            type: string
-                          lei:
-                            type: string
-                          leiIssuer:
-                            type: string
-                          websites:
-                            type: array
-                            items:
-                              type: string
-                              format: uri
-                      links:
-                        type: object
-                        properties:
-                          self:
-                            type: string
-                            format: uri
+                $ref: '#/components/schemas/RegistrationAgentResponse'
               example:
                 data:
                   type: registration-agents
@@ -10392,12 +9833,7 @@ paths:
       required: true
       description: Accepted file formats are csv, xlsx, json or xml
       schema:
-        type: string
-        enum:
-        - csv
-        - xlsx
-        - json
-        - xml
+        $ref: '#/components/schemas/ExportFormat'
       example: json
 components:
   parameters:
@@ -10522,12 +9958,7 @@ components:
           type: string
           description: Detailed explanation of the error.
         source:
-          type: object
-          description: The parameter that caused the error.
-          properties:
-            parameter:
-              type: string
-              example: page.size
+          $ref: '#/components/schemas/ErrorSource'
     ErrorResponse:
       type: object
       properties:
@@ -10624,12 +10055,7 @@ components:
         pagination:
           $ref: '#/components/schemas/PaginationMeta'
         goldenCopy:
-          type: object
-          description: The GLEIF Golden Copy the data was taken from.
-          properties:
-            publishDate:
-              type: string
-              format: date-time
+          $ref: '#/components/schemas/GoldenCopy'
     PaginationLinks:
       type: object
       properties:
@@ -10647,11 +10073,7 @@ components:
         data:
           $ref: '#/components/schemas/ResourceIdentifier'
         links:
-          type: object
-          properties:
-            related:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/RelatedLinks'
     OfficialOrganizationalRoleName:
       type: object
       properties:
@@ -10806,10 +10228,7 @@ components:
       type: object
       properties:
         validatedAt:
-          type: object
-          properties:
-            id:
-              type: string
+          $ref: '#/components/schemas/ValidationAuthorityReference'
         validatedAs:
           type: string
     LeiRecordRegistration:
@@ -10929,137 +10348,45 @@ components:
       type: object
       properties:
         managing-lou:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         lei-issuer:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         direct-parent:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ParentRelationshipLinks'
+          $ref: '#/components/schemas/ParentRelationship'
         ultimate-parent:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ParentRelationshipLinks'
+          $ref: '#/components/schemas/ParentRelationship'
         direct-children:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToManyRelationshipLinks'
+          $ref: '#/components/schemas/ToManyRelationship'
         isins:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         modifications:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         ultimate-children:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToManyRelationshipLinks'
+          $ref: '#/components/schemas/ToManyRelationship'
         associated-entity:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         successor-entity:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         successor-entities:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         field-modifications:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         fund-manager:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToOneRelationshipLinks'
+          $ref: '#/components/schemas/ToOneRelationship'
         managed-funds:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToManyRelationshipLinks'
+          $ref: '#/components/schemas/ToManyRelationship'
         umbrella-fund:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToOneRelationshipLinks'
+          $ref: '#/components/schemas/ToOneRelationship'
         sub-funds:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToManyRelationshipLinks'
+          $ref: '#/components/schemas/ToManyRelationship'
         master-fund:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToOneRelationshipLinks'
+          $ref: '#/components/schemas/ToOneRelationship'
         feeder-funds:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToManyRelationshipLinks'
+          $ref: '#/components/schemas/ToManyRelationship'
         head-office:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToOneRelationshipLinks'
+          $ref: '#/components/schemas/ToOneRelationship'
         branches:
-          type: object
-          properties:
-            links:
-              $ref: '#/components/schemas/ToManyRelationshipLinks'
+          $ref: '#/components/schemas/ToManyRelationship'
     LeiRecord:
       type: object
       properties:
@@ -11072,26 +10399,14 @@ components:
         relationships:
           $ref: '#/components/schemas/LeiRecordRelationships'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     LeiRecordResponse:
       type: object
       properties:
         data:
           $ref: '#/components/schemas/LeiRecord'
         meta:
-          type: object
-          properties:
-            goldenCopy:
-              type: object
-              description: The GLEIF Golden Copy the data was taken from.
-              properties:
-                publishDate:
-                  type: string
-                  format: date-time
+          $ref: '#/components/schemas/GoldenCopyMeta'
     LeiRecordListResponse:
       type: object
       properties:
@@ -11171,31 +10486,14 @@ components:
         registration:
           $ref: '#/components/schemas/RelationshipRegistration'
         extension:
-          type: object
-          properties:
-            deletedAt:
-              nullable: true
+          $ref: '#/components/schemas/RelationshipExtension'
     RelationshipRecordRelationships:
       type: object
       properties:
         start-node:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         end-node:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
     RelationshipRecord:
       type: object
       properties:
@@ -11213,15 +10511,7 @@ components:
         data:
           $ref: '#/components/schemas/RelationshipRecord'
         meta:
-          type: object
-          properties:
-            goldenCopy:
-              type: object
-              description: The GLEIF Golden Copy the data was taken from.
-              properties:
-                publishDate:
-                  type: string
-                  format: date-time
+          $ref: '#/components/schemas/GoldenCopyMeta'
     ReportingExceptionAttributes:
       type: object
       properties:
@@ -11247,32 +10537,14 @@ components:
         attributes:
           $ref: '#/components/schemas/ReportingExceptionAttributes'
         relationships:
-          type: object
-          properties:
-            lei-record:
-              type: object
-              properties:
-                links:
-                  type: object
-                  properties:
-                    related:
-                      type: string
-                      format: uri
+          $ref: '#/components/schemas/ReportingExceptionRelationships'
     ReportingExceptionResponse:
       type: object
       properties:
         data:
           $ref: '#/components/schemas/ReportingException'
         meta:
-          type: object
-          properties:
-            goldenCopy:
-              type: object
-              description: The GLEIF Golden Copy the data was taken from.
-              properties:
-                publishDate:
-                  type: string
-                  format: date-time
+          $ref: '#/components/schemas/GoldenCopyMeta'
     RelationshipRecordListResponse:
       type: object
       properties:
@@ -11288,24 +10560,9 @@ components:
       type: object
       properties:
         jurisdictions:
-          type: object
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
         fundJurisdictions:
-          type: object
-          description: Jurisdictions in which the issuer may issue LEIs to funds.
-          properties:
-            links:
-              type: object
-              properties:
-                related:
-                  type: string
-                  format: uri
+          $ref: '#/components/schemas/RelatedRelationship'
     LeiIssuerAttributes:
       type: object
       properties:
@@ -11333,11 +10590,7 @@ components:
         relationships:
           $ref: '#/components/schemas/LeiIssuerRelationships'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     VleiIssuerAttributes:
       type: object
       properties:
@@ -11363,11 +10616,7 @@ components:
         attributes:
           $ref: '#/components/schemas/VleiIssuerAttributes'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     CountryAttributes:
       type: object
       properties:
@@ -11385,11 +10634,7 @@ components:
         attributes:
           $ref: '#/components/schemas/CountryAttributes'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     CodeNameSort:
       type: string
       enum:
@@ -11442,11 +10687,7 @@ components:
         attributes:
           $ref: '#/components/schemas/EntityLegalFormAttributes'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     JurisdictionAttributes:
       type: object
       properties:
@@ -11465,11 +10706,7 @@ components:
         attributes:
           $ref: '#/components/schemas/JurisdictionAttributes'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     RegionAttributes:
       type: object
       properties:
@@ -11492,11 +10729,7 @@ components:
         attributes:
           $ref: '#/components/schemas/RegionAttributes'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
     RegistrationAuthorityJurisdiction:
       type: object
       properties:
@@ -11537,11 +10770,575 @@ components:
         attributes:
           $ref: '#/components/schemas/RegistrationAuthorityAttributes'
         links:
-          type: object
-          properties:
-            self:
-              type: string
-              format: uri
+          $ref: '#/components/schemas/SelfLinks'
+    ErrorSource:
+      type: object
+      description: The parameter that caused the error.
+      properties:
+        parameter:
+          type: string
+          example: page.size
+    SelfLinks:
+      type: object
+      properties:
+        self:
+          type: string
+          format: uri
+    RelatedRelationship:
+      type: object
+      properties:
+        links:
+          $ref: '#/components/schemas/RelatedLinks'
+    RelatedLinks:
+      type: object
+      properties:
+        related:
+          type: string
+          format: uri
+    ParentRelationship:
+      type: object
+      properties:
+        links:
+          $ref: '#/components/schemas/ParentRelationshipLinks'
+    ToOneRelationship:
+      type: object
+      properties:
+        links:
+          $ref: '#/components/schemas/ToOneRelationshipLinks'
+    ToManyRelationship:
+      type: object
+      properties:
+        links:
+          $ref: '#/components/schemas/ToManyRelationshipLinks'
+    GoldenCopyMeta:
+      type: object
+      properties:
+        goldenCopy:
+          $ref: '#/components/schemas/GoldenCopy'
+    GoldenCopy:
+      type: object
+      description: The GLEIF Golden Copy the data was taken from.
+      properties:
+        publishDate:
+          type: string
+          format: date-time
+    PageMeta:
+      type: object
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+    AutocompletionField:
+      type: string
+      enum:
+      - fulltext
+      - owns
+      - ownedBy
+    FuzzyCompletionField:
+      type: string
+      enum:
+      - entity.legalName
+      - fulltext
+      - owns
+      - ownedBy
+    ExportFormat:
+      type: string
+      enum:
+      - csv
+      - xlsx
+      - json
+      - xml
+    ValidationAuthorityReference:
+      type: object
+      properties:
+        id:
+          type: string
+    RelationshipExtension:
+      type: object
+      properties:
+        deletedAt:
+          nullable: true
+    ReportingExceptionRelationships:
+      type: object
+      properties:
+        lei-record:
+          $ref: '#/components/schemas/RelatedRelationship'
+    LeiRecordIssuerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LeiRecordIssuer'
+        meta:
+          $ref: '#/components/schemas/GoldenCopyMeta'
+    LeiRecordIssuer:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/LeiRecordIssuerAttributes'
+        relationships:
+          $ref: '#/components/schemas/LeiIssuerRelationships'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+    LeiRecordIssuerAttributes:
+      type: object
+      properties:
+        lei:
+          type: string
+        name:
+          type: string
+        marketingName:
+          type: string
+        reportingName:
+          type: string
+        website:
+          type: string
+          format: uri
+        organizationType:
+          type: string
+        shortDescription:
+          type: string
+        legalDomicile:
+          type: string
+        accreditationDate:
+          type: string
+          format: date-time
+    IsinListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/ListMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Isin'
+      required:
+      - data
+    Isin:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/IsinResourceType'
+        id:
+          type: string
+          format: uuid
+          description: Unique ID of the ISIN-LEI mapping, assigned by GLEIF.
+        attributes:
+          $ref: '#/components/schemas/IsinAttributes'
+      required:
+      - type
+      - id
+      - attributes
+    IsinAttributes:
+      type: object
+      properties:
+        lei:
+          type: string
+          pattern: ^[A-Z0-9]{18}[0-9]{2}$
+        isin:
+          type: string
+          pattern: ^[A-Z]{2}[A-Z0-9]{9}[0-9]$
+          description: ISO 6166 ISIN code.
+      required:
+      - lei
+      - isin
+    IsinResourceType:
+      type: string
+      enum:
+      - isins
+    FieldModificationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldModification'
+        meta:
+          $ref: '#/components/schemas/ListMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+    FieldModification:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/FieldModificationAttributes'
+    FieldModificationAttributes:
+      type: object
+      properties:
+        lei:
+          type: string
+        recordType:
+          type: string
+        modificationType:
+          type: string
+        field:
+          type: string
+        date:
+          type: string
+          format: date-time
+        valueOld:
+          nullable: true
+        valueNew:
+          type: string
+        context:
+          nullable: true
+    AutocompletionListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Autocompletion'
+    Autocompletion:
+      type: object
+      properties:
+        type:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/AutocompletionAttributes'
+        relationships:
+          $ref: '#/components/schemas/CompletionRelationships'
+    AutocompletionAttributes:
+      type: object
+      properties:
+        value:
+          type: string
+        highlighting:
+          type: string
+    CompletionRelationships:
+      type: object
+      properties:
+        lei-records:
+          $ref: '#/components/schemas/LeiRecordRelationship'
+    FuzzyCompletionListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FuzzyCompletion'
+    FuzzyCompletion:
+      type: object
+      properties:
+        type:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/FuzzyCompletionAttributes'
+        relationships:
+          $ref: '#/components/schemas/CompletionRelationships'
+    FuzzyCompletionAttributes:
+      type: object
+      properties:
+        value:
+          type: string
+    LeiIssuerListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeiIssuer'
+    LeiIssuerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LeiIssuer'
+    LeiIssuerJurisdictionListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeiIssuerJurisdiction'
+    LeiIssuerJurisdiction:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/LeiIssuerJurisdictionAttributes'
+    LeiIssuerJurisdictionAttributes:
+      type: object
+      properties:
+        countryCode:
+          type: string
+        accreditedAs:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          nullable: true
+        isAccreditedForFunds:
+          type: boolean
+          description: Whether the issuer may also issue LEIs to funds in this jurisdiction.
+    VleiIssuerListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/VleiIssuer'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+    VleiIssuerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/VleiIssuer'
+    FieldDefinitionListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldDefinition'
+    FieldDefinitionResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/FieldDefinition'
+    FieldDefinition:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/FieldDefinitionAttributes'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+    FieldDefinitionAttributes:
+      type: object
+      properties:
+        key:
+          type: string
+        field:
+          type: string
+        label:
+          type: string
+        data_type:
+          type: string
+        enum:
+          nullable: true
+        resource:
+          nullable: true
+        sortable:
+          type: boolean
+        operators:
+          type: array
+          items:
+            type: string
+          nullable: true
+        contexts:
+          type: array
+          items:
+            type: string
+        jsonPath:
+          type: string
+          nullable: true
+          description: JSONPath of the field in the JSON format.
+          example: $.entity.legalName.name
+        xpath:
+          type: string
+          nullable: true
+          description: XPath of the field in the XML (CDF) format.
+    CountryListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Country'
+    CountryResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Country'
+    EntityLegalFormListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntityLegalForm'
+    EntityLegalFormResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/EntityLegalForm'
+    OfficialOrganizationalRoleListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfficialOrganizationalRole'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+    OfficialOrganizationalRoleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/OfficialOrganizationalRole'
+    OfficialOrganizationalRole:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/OfficialOrganizationalRoleAttributes'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+    OfficialOrganizationalRoleAttributes:
+      type: object
+      properties:
+        code:
+          type: string
+        country:
+          type: string
+        jurisdiction:
+          type: string
+          nullable: true
+        countryCode:
+          type: string
+        subdivisionCode:
+          type: string
+          nullable: true
+        dateCreated:
+          type: string
+          format: date
+        status:
+          type: string
+        elfCode:
+          type: string
+        names:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfficialOrganizationalRoleName'
+    JurisdictionListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Jurisdiction'
+    JurisdictionResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Jurisdiction'
+    RegionListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+    RegionResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Region'
+    RegistrationAuthorityListResponse:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistrationAuthority'
+    RegistrationAuthorityResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/RegistrationAuthority'
+    RegistrationAgentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistrationAgent'
+    RegistrationAgentResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/RegistrationAgent'
+    RegistrationAgent:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        attributes:
+          $ref: '#/components/schemas/RegistrationAgentAttributes'
+        links:
+          $ref: '#/components/schemas/SelfLinks'
+    RegistrationAgentAttributes:
+      type: object
+      properties:
+        name:
+          type: string
+        lei:
+          type: string
+          nullable: true
+        leiIssuer:
+          type: string
+        websites:
+          type: array
+          items:
+            type: string
+            format: uri
 tags:
 - name: lei-records
 - name: field-modifications

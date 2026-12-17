@@ -34,6 +34,7 @@ Enable or disable any of them with a profile; see the README.
 | [`error-responses`](#error-responses) | completeness | Add the 400 and 404 error responses observed on the live API. | ✓ |  | ✓ |
 | [`dedupe-schemas`](#dedupe-schemas) | structure | Move identical inline schemas into `components/schemas` and reference them with `$ref`. | ✓ |  | ✓ |
 | [`schema-names`](#schema-names) | codegen | Give component schemas names that say what they are, such as `LeiRecord` or `CountryAttributes`. | ✓ |  | ✓ |
+| [`inline-schema-names`](#inline-schema-names) | codegen | Move the remaining inline objects and enums into named components, such as `CountryResponse`. | ✓ |  | ✓ |
 | [`operation-ids`](#operation-ids) | codegen | Give every operation an `operationId` such as `getLeiRecord` or `listDirectChildren`. | ✓ |  | ✓ |
 | [`single-tags`](#single-tags) | codegen | Keep one tag per operation (its resource) and declare the tags at the top level. | ✓ |  | ✓ |
 | [`openapi-3-0-3`](#openapi-3-0-3) | version | Declare OpenAPI 3.0.3 (the latest 3.0 patch release) instead of 3.0.0. | ✓ |  | ✓ |
@@ -419,6 +420,33 @@ upstream adds a schema. Each schema is now named after what it is
 looked up from where it is used, so the names stay the same as long as
 the API's structure does. A schema this table does not know keeps its
 automatic name.
+
+Source: [`src/gleif_openapi/fixes/codegen.py`](../src/gleif_openapi/fixes/codegen.py)
+
+## inline-schema-names
+
+*Category: codegen*
+  
+*Requires: `schema-names`*
+
+Move the remaining inline objects and enums into named components, such as `CountryResponse`.
+
+After `dedupe-schemas` and `schema-names`, the response bodies of most
+endpoints and small objects such as `links`, `meta` and each
+relationship are still written inline. Code generators name those after
+the property (`Links`, `Meta`, `LeiIssuer`), and when two have the same
+property name they add a number (`Links9`, `Meta1`), or the inline one
+takes the name of a real resource (`LeiIssuer` for the `lei-issuer`
+relationship, pushing the resource to `LeiIssuer1`). Each of them is now
+a named component (`CountryResponse`, `SelfLinks`, `RelatedRelationship`,
+`GoldenCopyMeta`, ...).
+
+Where upstream describes the same resource differently in its list and
+single responses (a field only `nullable` in one of them, or missing in
+one), the component is the union of both, so it accepts either. Two
+inline schemas that differ from an existing component only in a
+description or `format: uri` are replaced by it (see
+`INLINE_SCHEMA_ALIASES`).
 
 Source: [`src/gleif_openapi/fixes/codegen.py`](../src/gleif_openapi/fixes/codegen.py)
 
