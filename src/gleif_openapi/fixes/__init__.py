@@ -42,6 +42,7 @@ ORDER = [
     "dedupe-schemas",
     # codegen
     "schema-names",
+    "inline-schema-names",
     "operation-ids",
     "single-tags",
     # version
