@@ -26,6 +26,7 @@
 #   - shared-id-parameters
 #   - error-responses
 #   - dedupe-schemas
+#   - schema-names
 #   - operation-ids
 #   - single-tags
 #   - openapi-3-0-3
@@ -310,7 +311,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema'
+                $ref: '#/components/schemas/LeiRecordResponse'
               example:
                 data:
                   type: lei-records
@@ -461,7 +462,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema2'
+                $ref: '#/components/schemas/LeiRecordListResponse'
               examples:
                 2 LEI Records from the 100th Page of Results:
                   value:
@@ -1939,7 +1940,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipSchema'
+                $ref: '#/components/schemas/RelationshipRecordResponse'
               example:
                 data:
                   type: relationship-records
@@ -2013,7 +2014,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsDirectParentReportingExceptionSchema'
+                $ref: '#/components/schemas/ReportingExceptionResponse'
               example:
                 data:
                   type: reporting-exceptions
@@ -2061,7 +2062,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsDirectParentRelationshipSchema'
+                $ref: '#/components/schemas/RelationshipRecordResponse'
               example:
                 data:
                   type: relationship-records
@@ -2135,7 +2136,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsDirectParentReportingExceptionSchema'
+                $ref: '#/components/schemas/ReportingExceptionResponse'
               example:
                 data:
                   type: reporting-exceptions
@@ -2183,7 +2184,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema'
+                $ref: '#/components/schemas/LeiRecordResponse'
               example:
                 data:
                   type: lei-records
@@ -2316,7 +2317,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema'
+                $ref: '#/components/schemas/LeiRecordResponse'
               example:
                 data:
                   type: lei-records
@@ -2440,7 +2441,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsSchema'
+                $ref: '#/components/schemas/RelationshipRecordListResponse'
               example:
                 meta:
                   pagination:
@@ -2974,7 +2975,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsUltimateChildRelationshipsSchema'
+                $ref: '#/components/schemas/RelationshipRecordListResponse'
               example:
                 meta:
                   pagination:
@@ -3091,7 +3092,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema2'
+                $ref: '#/components/schemas/LeiRecordListResponse'
               example:
                 meta:
                   pagination:
@@ -3221,7 +3222,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema2'
+                $ref: '#/components/schemas/LeiRecordListResponse'
               example:
                 meta:
                   pagination:
@@ -3468,7 +3469,7 @@ paths:
                             type: string
                             format: date-time
                       relationships:
-                        $ref: '#/components/schemas/LeiRecordsLeiIssuerRelationships'
+                        $ref: '#/components/schemas/LeiIssuerRelationships'
                       links:
                         type: object
                         properties:
@@ -3547,7 +3548,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema'
+                $ref: '#/components/schemas/LeiRecordResponse'
               example:
                 data:
                   type: lei-records
@@ -3666,7 +3667,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema'
+                $ref: '#/components/schemas/LeiRecordResponse'
               example:
                 data:
                   type: lei-records
@@ -3786,7 +3787,7 @@ paths:
           content:
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/LeiRecordsSchema'
+                $ref: '#/components/schemas/LeiRecordResponse'
               example:
                 data:
                   type: lei-records
@@ -3914,7 +3915,7 @@ paths:
                 type: object
                 properties:
                   meta:
-                    $ref: '#/components/schemas/Meta'
+                    $ref: '#/components/schemas/ListMeta'
                   links:
                     $ref: '#/components/schemas/PaginationLinks'
                   data:
@@ -4053,7 +4054,7 @@ paths:
                             context:
                               nullable: true
                   meta:
-                    $ref: '#/components/schemas/Meta'
+                    $ref: '#/components/schemas/ListMeta'
                   links:
                     $ref: '#/components/schemas/PaginationLinks'
               example:
@@ -4153,7 +4154,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/LeiIssuersItems'
+                      $ref: '#/components/schemas/LeiIssuer'
               example:
                 meta:
                   pagination:
@@ -4671,7 +4672,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/LeiIssuersItems'
+                    $ref: '#/components/schemas/LeiIssuer'
               example:
                 data:
                   type: lei-issuers
@@ -4821,7 +4822,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/VleiIssuersItems'
+                      $ref: '#/components/schemas/VleiIssuer'
                   meta:
                     type: object
                     properties:
@@ -4893,7 +4894,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/VleiIssuersItems'
+                    $ref: '#/components/schemas/VleiIssuer'
               example:
                 data:
                   type: vlei-issuers
@@ -4985,7 +4986,7 @@ paths:
                           type: object
                           properties:
                             lei-records:
-                              $ref: '#/components/schemas/LeiRecords'
+                              $ref: '#/components/schemas/LeiRecordRelationship'
               examples:
                 Succesful Request with HTTP Response Code 200:
                   value:
@@ -5085,7 +5086,7 @@ paths:
                           type: object
                           properties:
                             lei-records:
-                              $ref: '#/components/schemas/LeiRecords'
+                              $ref: '#/components/schemas/LeiRecordRelationship'
               example:
                 data:
                 - type: autocompletions
@@ -8660,7 +8661,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/CountriesItems'
+                      $ref: '#/components/schemas/Country'
               example:
                 meta:
                   pagination:
@@ -8774,7 +8775,7 @@ paths:
         in: query
         description: 'Field to sort by: `code` or `name`. Prefix with `-` for descending order.'
         schema:
-          $ref: '#/components/schemas/CountriesSchema'
+          $ref: '#/components/schemas/CodeNameSort'
         example: name
       operationId: listCountries
   /api/v1/countries/{id}:
@@ -8789,7 +8790,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/CountriesItems'
+                    $ref: '#/components/schemas/Country'
               example:
                 data:
                   type: countries
@@ -8843,7 +8844,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/EntityLegalFormsItems'
+                      $ref: '#/components/schemas/EntityLegalForm'
               example:
                 meta:
                   pagination:
@@ -9067,7 +9068,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/EntityLegalFormsItems'
+                    $ref: '#/components/schemas/EntityLegalForm'
               example:
                 data:
                   type: entity-legal-forms
@@ -9153,7 +9154,7 @@ paths:
                             names:
                               type: array
                               items:
-                                $ref: '#/components/schemas/LocalizedName3'
+                                $ref: '#/components/schemas/OfficialOrganizationalRoleName'
                         links:
                           type: object
                           properties:
@@ -9473,7 +9474,7 @@ paths:
                           names:
                             type: array
                             items:
-                              $ref: '#/components/schemas/LocalizedName3'
+                              $ref: '#/components/schemas/OfficialOrganizationalRoleName'
                       links:
                         type: object
                         properties:
@@ -9543,7 +9544,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/JurisdictionsItems'
+                      $ref: '#/components/schemas/Jurisdiction'
               example:
                 meta:
                   pagination:
@@ -9657,7 +9658,7 @@ paths:
         in: query
         description: 'Field to sort by: `code` or `name`. Prefix with `-` for descending order.'
         schema:
-          $ref: '#/components/schemas/CountriesSchema'
+          $ref: '#/components/schemas/CodeNameSort'
         example: name
       operationId: listJurisdictions
   /api/v1/jurisdictions/{id}:
@@ -9672,7 +9673,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/JurisdictionsItems'
+                    $ref: '#/components/schemas/Jurisdiction'
               example:
                 data:
                   type: jurisdictions
@@ -9726,7 +9727,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/RegionsItems'
+                      $ref: '#/components/schemas/Region'
               example:
                 meta:
                   pagination:
@@ -9849,7 +9850,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/RegionsItems'
+                    $ref: '#/components/schemas/Region'
               example:
                 data:
                   type: regions
@@ -9903,7 +9904,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/RegistrationAuthoritiesItems'
+                      $ref: '#/components/schemas/RegistrationAuthority'
               example:
                 meta:
                   pagination:
@@ -10108,7 +10109,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/RegistrationAuthoritiesItems'
+                    $ref: '#/components/schemas/RegistrationAuthority'
               example:
                 data:
                   type: registration-authorities
@@ -10543,7 +10544,7 @@ components:
           type: string
         language:
           nullable: true
-    LocalizedName2:
+    OtherEntityName:
       type: object
       properties:
         name:
@@ -10583,7 +10584,7 @@ components:
         postalCode:
           type: string
           nullable: true
-    AuthorityReference:
+    RegistrationAuthorityReference:
       type: object
       properties:
         id:
@@ -10591,7 +10592,7 @@ components:
           nullable: true
         other:
           nullable: true
-    AuthorityReference2:
+    LegalFormReference:
       type: object
       properties:
         id:
@@ -10617,7 +10618,7 @@ components:
           type: integer
         lastPage:
           type: integer
-    Meta:
+    ListMeta:
       type: object
       properties:
         pagination:
@@ -10640,18 +10641,18 @@ components:
           type: string
         last:
           type: string
-    LeiRecords:
+    LeiRecordRelationship:
       type: object
       properties:
         data:
-          $ref: '#/components/schemas/RelationshipStartnode'
+          $ref: '#/components/schemas/ResourceIdentifier'
         links:
           type: object
           properties:
             related:
               type: string
               format: uri
-    LocalizedName3:
+    OfficialOrganizationalRoleName:
       type: object
       properties:
         name:
@@ -10662,14 +10663,14 @@ components:
           type: string
         transliteratedName:
           type: string
-    LocalizedName4:
+    RegionName:
       type: object
       properties:
         language:
           type: string
         name:
           type: string
-    EntityAssociatedentity:
+    RelatedEntity:
       type: object
       properties:
         lei:
@@ -10683,7 +10684,7 @@ components:
           nullable: true
         reason:
           nullable: true
-    EntityItems:
+    SuccessorEntity:
       type: object
       properties:
         lei:
@@ -10696,14 +10697,14 @@ components:
         lang:
           type: string
           nullable: true
-    ItemsItems:
+    EntityEventAffectedField:
       type: object
       properties:
         value:
           type: string
         xpath:
           type: string
-    ItemsItems2:
+    EntityEvent:
       type: object
       properties:
         validationDocuments:
@@ -10727,8 +10728,8 @@ components:
         affectedFields:
           type: array
           items:
-            $ref: '#/components/schemas/ItemsItems'
-    EntityItems2:
+            $ref: '#/components/schemas/EntityEventAffectedField'
+    EntityEventGroup:
       type: object
       properties:
         groupType:
@@ -10736,8 +10737,8 @@ components:
         events:
           type: array
           items:
-            $ref: '#/components/schemas/ItemsItems2'
-    AttributesEntity:
+            $ref: '#/components/schemas/EntityEvent'
+    LeiRecordEntity:
       type: object
       properties:
         legalName:
@@ -10745,17 +10746,17 @@ components:
         otherNames:
           type: array
           items:
-            $ref: '#/components/schemas/LocalizedName2'
+            $ref: '#/components/schemas/OtherEntityName'
         transliteratedOtherNames:
           type: array
           items:
-            $ref: '#/components/schemas/LocalizedName2'
+            $ref: '#/components/schemas/OtherEntityName'
         legalAddress:
           $ref: '#/components/schemas/Address'
         headquartersAddress:
           $ref: '#/components/schemas/Address'
         registeredAt:
-          $ref: '#/components/schemas/AuthorityReference'
+          $ref: '#/components/schemas/RegistrationAuthorityReference'
         registeredAs:
           type: string
           nullable: true
@@ -10764,15 +10765,15 @@ components:
         category:
           nullable: true
         legalForm:
-          $ref: '#/components/schemas/AuthorityReference2'
+          $ref: '#/components/schemas/LegalFormReference'
         associatedEntity:
-          $ref: '#/components/schemas/EntityAssociatedentity'
+          $ref: '#/components/schemas/RelatedEntity'
         status:
           type: string
         expiration:
           $ref: '#/components/schemas/EntityExpiration'
         successorEntity:
-          $ref: '#/components/schemas/EntityAssociatedentity'
+          $ref: '#/components/schemas/RelatedEntity'
         otherAddresses:
           type: array
           items: {}
@@ -10793,15 +10794,15 @@ components:
             is kept for backward compatibility and holds the first successor. Listed in GLEIF's "GLEIF
             API Changes" document but missing from the upstream spec.
           items:
-            $ref: '#/components/schemas/EntityItems'
+            $ref: '#/components/schemas/SuccessorEntity'
         eventGroups:
           type: array
           description: Legal entity events (mergers, name changes, ...) grouped by the `group_id` of `lei:LegalEntityEvent`
             in the CDF XML. Listed in GLEIF's "GLEIF API Changes" document but missing from the upstream
             spec.
           items:
-            $ref: '#/components/schemas/EntityItems2'
-    RegistrationItems:
+            $ref: '#/components/schemas/EntityEventGroup'
+    OtherValidationAuthority:
       type: object
       properties:
         validatedAt:
@@ -10811,7 +10812,7 @@ components:
               type: string
         validatedAs:
           type: string
-    AttributesRegistration:
+    LeiRecordRegistration:
       type: object
       properties:
         initialRegistrationDate:
@@ -10830,23 +10831,23 @@ components:
         corroborationLevel:
           type: string
         validatedAt:
-          $ref: '#/components/schemas/AuthorityReference'
+          $ref: '#/components/schemas/RegistrationAuthorityReference'
         validatedAs:
           type: string
           nullable: true
         otherValidationAuthorities:
           type: array
           items:
-            $ref: '#/components/schemas/RegistrationItems'
-    DataAttributes:
+            $ref: '#/components/schemas/OtherValidationAuthority'
+    LeiRecordAttributes:
       type: object
       properties:
         lei:
           type: string
         entity:
-          $ref: '#/components/schemas/AttributesEntity'
+          $ref: '#/components/schemas/LeiRecordEntity'
         registration:
-          $ref: '#/components/schemas/AttributesRegistration'
+          $ref: '#/components/schemas/LeiRecordRegistration'
         bic:
           type: array
           items:
@@ -10894,7 +10895,7 @@ components:
           nullable: true
           description: Whether the record conforms to the current LEI data quality rules (Common Data
             File format). Returned by the live API but missing from the upstream spec.
-    RelationshipsLinks:
+    ParentRelationshipLinks:
       type: object
       properties:
         relationship-record:
@@ -10906,7 +10907,7 @@ components:
         reporting-exception:
           type: string
           format: uri
-    RelationshipsLinks2:
+    ToManyRelationshipLinks:
       type: object
       properties:
         relationship-records:
@@ -10915,7 +10916,7 @@ components:
         related:
           type: string
           format: uri
-    RelationshipsLinks3:
+    ToOneRelationshipLinks:
       type: object
       properties:
         lei-record:
@@ -10924,7 +10925,7 @@ components:
         relationship-record:
           type: string
           format: uri
-    DataRelationships:
+    LeiRecordRelationships:
       type: object
       properties:
         managing-lou:
@@ -10949,17 +10950,17 @@ components:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks'
+              $ref: '#/components/schemas/ParentRelationshipLinks'
         ultimate-parent:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks'
+              $ref: '#/components/schemas/ParentRelationshipLinks'
         direct-children:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks2'
+              $ref: '#/components/schemas/ToManyRelationshipLinks'
         isins:
           type: object
           properties:
@@ -10982,7 +10983,7 @@ components:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks2'
+              $ref: '#/components/schemas/ToManyRelationshipLinks'
         associated-entity:
           type: object
           properties:
@@ -11023,43 +11024,43 @@ components:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks3'
+              $ref: '#/components/schemas/ToOneRelationshipLinks'
         managed-funds:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks2'
+              $ref: '#/components/schemas/ToManyRelationshipLinks'
         umbrella-fund:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks3'
+              $ref: '#/components/schemas/ToOneRelationshipLinks'
         sub-funds:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks2'
+              $ref: '#/components/schemas/ToManyRelationshipLinks'
         master-fund:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks3'
+              $ref: '#/components/schemas/ToOneRelationshipLinks'
         feeder-funds:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks2'
+              $ref: '#/components/schemas/ToManyRelationshipLinks'
         head-office:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks3'
+              $ref: '#/components/schemas/ToOneRelationshipLinks'
         branches:
           type: object
           properties:
             links:
-              $ref: '#/components/schemas/RelationshipsLinks2'
-    SchemaData:
+              $ref: '#/components/schemas/ToManyRelationshipLinks'
+    LeiRecord:
       type: object
       properties:
         type:
@@ -11067,20 +11068,20 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/DataAttributes'
+          $ref: '#/components/schemas/LeiRecordAttributes'
         relationships:
-          $ref: '#/components/schemas/DataRelationships'
+          $ref: '#/components/schemas/LeiRecordRelationships'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    LeiRecordsSchema:
+    LeiRecordResponse:
       type: object
       properties:
         data:
-          $ref: '#/components/schemas/SchemaData'
+          $ref: '#/components/schemas/LeiRecord'
         meta:
           type: object
           properties:
@@ -11091,25 +11092,25 @@ components:
                 publishDate:
                   type: string
                   format: date-time
-    LeiRecordsSchema2:
+    LeiRecordListResponse:
       type: object
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ListMeta'
         links:
           $ref: '#/components/schemas/PaginationLinks'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/SchemaData'
-    RelationshipStartnode:
+            $ref: '#/components/schemas/LeiRecord'
+    ResourceIdentifier:
       type: object
       properties:
         id:
           type: string
         type:
           type: string
-    RelationshipItems:
+    RelationshipPeriod:
       type: object
       properties:
         startDate:
@@ -11120,13 +11121,13 @@ components:
           format: date-time
         type:
           type: string
-    AttributesRelationship:
+    Relationship:
       type: object
       properties:
         startNode:
-          $ref: '#/components/schemas/RelationshipStartnode'
+          $ref: '#/components/schemas/ResourceIdentifier'
         endNode:
-          $ref: '#/components/schemas/RelationshipStartnode'
+          $ref: '#/components/schemas/ResourceIdentifier'
         type:
           type: string
         status:
@@ -11134,8 +11135,8 @@ components:
         periods:
           type: array
           items:
-            $ref: '#/components/schemas/RelationshipItems'
-    AttributesRegistration2:
+            $ref: '#/components/schemas/RelationshipPeriod'
+    RelationshipRegistration:
       type: object
       properties:
         initialRegistrationDate:
@@ -11157,7 +11158,7 @@ components:
           type: string
         corroborationReference:
           nullable: true
-    DataAttributes2:
+    RelationshipRecordAttributes:
       type: object
       properties:
         validFrom:
@@ -11166,15 +11167,15 @@ components:
         validTo:
           nullable: true
         relationship:
-          $ref: '#/components/schemas/AttributesRelationship'
+          $ref: '#/components/schemas/Relationship'
         registration:
-          $ref: '#/components/schemas/AttributesRegistration2'
+          $ref: '#/components/schemas/RelationshipRegistration'
         extension:
           type: object
           properties:
             deletedAt:
               nullable: true
-    DataRelationships2:
+    RelationshipRecordRelationships:
       type: object
       properties:
         start-node:
@@ -11195,7 +11196,7 @@ components:
                 related:
                   type: string
                   format: uri
-    SchemaData2:
+    RelationshipRecord:
       type: object
       properties:
         type:
@@ -11203,14 +11204,14 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/DataAttributes2'
+          $ref: '#/components/schemas/RelationshipRecordAttributes'
         relationships:
-          $ref: '#/components/schemas/DataRelationships2'
-    LeiRecordsDirectParentRelationshipSchema:
+          $ref: '#/components/schemas/RelationshipRecordRelationships'
+    RelationshipRecordResponse:
       type: object
       properties:
         data:
-          $ref: '#/components/schemas/SchemaData2'
+          $ref: '#/components/schemas/RelationshipRecord'
         meta:
           type: object
           properties:
@@ -11221,7 +11222,7 @@ components:
                 publishDate:
                   type: string
                   format: date-time
-    DataAttributes3:
+    ReportingExceptionAttributes:
       type: object
       properties:
         validFrom:
@@ -11236,7 +11237,7 @@ components:
           type: string
         reference:
           nullable: true
-    SchemaData3:
+    ReportingException:
       type: object
       properties:
         type:
@@ -11244,7 +11245,7 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/DataAttributes3'
+          $ref: '#/components/schemas/ReportingExceptionAttributes'
         relationships:
           type: object
           properties:
@@ -11257,11 +11258,11 @@ components:
                     related:
                       type: string
                       format: uri
-    LeiRecordsDirectParentReportingExceptionSchema:
+    ReportingExceptionResponse:
       type: object
       properties:
         data:
-          $ref: '#/components/schemas/SchemaData3'
+          $ref: '#/components/schemas/ReportingException'
         meta:
           type: object
           properties:
@@ -11272,18 +11273,18 @@ components:
                 publishDate:
                   type: string
                   format: date-time
-    LeiRecordsUltimateChildRelationshipsSchema:
+    RelationshipRecordListResponse:
       type: object
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ListMeta'
         links:
           $ref: '#/components/schemas/PaginationLinks'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/SchemaData2'
-    LeiRecordsLeiIssuerRelationships:
+            $ref: '#/components/schemas/RelationshipRecord'
+    LeiIssuerRelationships:
       type: object
       properties:
         jurisdictions:
@@ -11305,7 +11306,7 @@ components:
                 related:
                   type: string
                   format: uri
-    ItemsAttributes:
+    LeiIssuerAttributes:
       type: object
       properties:
         lei:
@@ -11320,7 +11321,7 @@ components:
         accreditationDate:
           type: string
           format: date-time
-    LeiIssuersItems:
+    LeiIssuer:
       type: object
       properties:
         type:
@@ -11328,16 +11329,16 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes'
+          $ref: '#/components/schemas/LeiIssuerAttributes'
         relationships:
-          $ref: '#/components/schemas/LeiRecordsLeiIssuerRelationships'
+          $ref: '#/components/schemas/LeiIssuerRelationships'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    ItemsAttributes2:
+    VleiIssuerAttributes:
       type: object
       properties:
         lei:
@@ -11352,7 +11353,7 @@ components:
         qualificationDate:
           type: string
           format: date-time
-    VleiIssuersItems:
+    VleiIssuer:
       type: object
       properties:
         type:
@@ -11360,21 +11361,21 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes2'
+          $ref: '#/components/schemas/VleiIssuerAttributes'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    ItemsAttributes3:
+    CountryAttributes:
       type: object
       properties:
         code:
           type: string
         name:
           type: string
-    CountriesItems:
+    Country:
       type: object
       properties:
         type:
@@ -11382,21 +11383,21 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes3'
+          $ref: '#/components/schemas/CountryAttributes'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    CountriesSchema:
+    CodeNameSort:
       type: string
       enum:
       - code
       - name
       - -code
       - -name
-    AttributesItems:
+    EntityLegalFormName:
       type: object
       properties:
         localName:
@@ -11407,7 +11408,7 @@ components:
           type: string
         transliteratedName:
           type: string
-    ItemsAttributes4:
+    EntityLegalFormAttributes:
       type: object
       properties:
         code:
@@ -11430,8 +11431,8 @@ components:
         names:
           type: array
           items:
-            $ref: '#/components/schemas/AttributesItems'
-    EntityLegalFormsItems:
+            $ref: '#/components/schemas/EntityLegalFormName'
+    EntityLegalForm:
       type: object
       properties:
         type:
@@ -11439,14 +11440,14 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes4'
+          $ref: '#/components/schemas/EntityLegalFormAttributes'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    ItemsAttributes5:
+    JurisdictionAttributes:
       type: object
       properties:
         code:
@@ -11454,7 +11455,7 @@ components:
         name:
           type: string
           nullable: true
-    JurisdictionsItems:
+    Jurisdiction:
       type: object
       properties:
         type:
@@ -11462,14 +11463,14 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes5'
+          $ref: '#/components/schemas/JurisdictionAttributes'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    ItemsAttributes6:
+    RegionAttributes:
       type: object
       properties:
         code:
@@ -11480,8 +11481,8 @@ components:
           type: array
           description: Names of the region, by language.
           items:
-            $ref: '#/components/schemas/LocalizedName4'
-    RegionsItems:
+            $ref: '#/components/schemas/RegionName'
+    Region:
       type: object
       properties:
         type:
@@ -11489,14 +11490,14 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes6'
+          $ref: '#/components/schemas/RegionAttributes'
         links:
           type: object
           properties:
             self:
               type: string
               format: uri
-    AttributesItems2:
+    RegistrationAuthorityJurisdiction:
       type: object
       properties:
         country:
@@ -11505,7 +11506,7 @@ components:
           type: string
         jurisdiction:
           type: string
-    ItemsAttributes7:
+    RegistrationAuthorityAttributes:
       type: object
       properties:
         code:
@@ -11525,8 +11526,8 @@ components:
         jurisdictions:
           type: array
           items:
-            $ref: '#/components/schemas/AttributesItems2'
-    RegistrationAuthoritiesItems:
+            $ref: '#/components/schemas/RegistrationAuthorityJurisdiction'
+    RegistrationAuthority:
       type: object
       properties:
         type:
@@ -11534,7 +11535,7 @@ components:
         id:
           type: string
         attributes:
-          $ref: '#/components/schemas/ItemsAttributes7'
+          $ref: '#/components/schemas/RegistrationAuthorityAttributes'
         links:
           type: object
           properties:

@@ -200,7 +200,16 @@ filter[registration.status]=LAPSED
 
 これにより、「同じ情報を直す時に1箇所直せば済む」状態になりました。あわせて、同じく重複していた `id` パスパラメータや `page` パラメータも `components/parameters` に集約しています。
 
-自動生成される部品名(`Items3` のような機械的な名前)は、その部品が最初に使われている場所(パスや親スキーマ)から推測して、なるべく `LeiRecordsEntity` や `CountriesItems` のような意味の分かる名前に自動リネームしています。
+切り出した部品の名前は、2段階で決めています。
+
+1. **自動命名(`dedupe-schemas`)**: 部品が最初に使われている場所(キー名・パス・親スキーマ)から機械的に名前を付けます。同じ名前がすでにあれば `2`、`3` と番号を付けるため、`LeiRecordsSchema2` や `ItemsAttributes4` のような、意味の読み取れない名前になります。
+2. **意味のある名前への置き換え(`schema-names`)**: 「どこで使われているか」と「付けたい名前」の対応表(`fixes/codegen.py` の `SCHEMA_NAMES`)を使い、`LeiRecordListResponse`(LEIレコード一覧のレスポンス)、`LeiRecord`(LEIレコード1件)、`CountryAttributes`(国の属性)のような名前に置き換えます。
+
+対応表は「自動で付いた名前」ではなく「使われている場所」で部品を指定しています。たとえば `LeiRecord` は「`LeiRecordResponse` の `data`」、`LeiRecordAttributes` は「`LeiRecord` の `attributes`」です。こうしておくと、上流の仕様書に部品が増えて自動命名の番号がずれても、APIの構造が変わらない限り同じ名前が付きます。
+
+名前は JSON:API の用語に合わせ、リソース本体は `<リソース名>`、その属性は `<リソース名>Attributes`、1件を返すレスポンスは `<リソース名>Response`、一覧を返すレスポンスは `<リソース名>ListResponse` としています。コード生成ツールはこれらをそのままクラス名にするため、生成されたコードが読みやすくなります。
+
+対応表にない部品が上流に増えた場合は自動命名の名前のまま残り、テスト(`test_every_schema_has_a_chosen_name`)が失敗して知らせます。
 
 ## 6. その他の改良
 

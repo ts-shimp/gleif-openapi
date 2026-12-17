@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `schema-names` fix (`codegen`): component schemas are named after what
+  they are, looked up from where they are used, instead of the automatic
+  names from `dedupe-schemas`. For example `LeiRecordsSchema2` is now
+  `LeiRecordListResponse`, `SchemaData` is `LeiRecord` and `ItemsAttributes4`
+  is `EntityLegalFormAttributes`. The filter schemas use the singular
+  (`LeiRecordFilter`, `CountryFilter`, ...).
+
 ## [0.1.0] - 2026-12-16
 
 First release. Migrated from `gleif-api-mod`.

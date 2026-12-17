@@ -46,6 +46,10 @@ each fix. In short:
   parameters, so clients get typed `page` and `filter` arguments.
 - **Structure**: identical inline schemas moved to `components` and shared
   with `$ref`.
+- **Codegen**: an `operationId` for every operation, one tag per operation,
+  and schema names that say what they are (`LeiRecord`,
+  `LeiRecordListResponse`, `CountryAttributes`), so generated classes and
+  methods get readable, stable names.
 
 ## Build your own
 

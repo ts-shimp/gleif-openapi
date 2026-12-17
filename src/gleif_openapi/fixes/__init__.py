@@ -41,6 +41,7 @@ ORDER = [
     "error-responses",
     "dedupe-schemas",
     # codegen
+    "schema-names",
     "operation-ids",
     "single-tags",
     # version
