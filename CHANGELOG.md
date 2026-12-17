@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+Generated clients get readable, stable class names. Class names differ from
+v0.1.0, so regenerate clients that were built from it.
+
 ### Added
 
 - `schema-names` fix (`codegen`): component schemas are named after what
@@ -27,6 +32,7 @@ All notable changes to this project are documented here. The format follows
 
 - Python 3.11 or later is required. Python 3.10 reached its end of life on
   2026-10-01. CI tests every supported version, 3.11 to 3.15.
+- The `default` profile applies all 31 fixes (29 in v0.1.0).
 
 ## [0.1.0] - 2026-12-16
 
@@ -61,4 +67,6 @@ First release. Migrated from `gleif-api-mod`.
 - The `{id}` path parameter is defined once per resource (`LeiRecordId`,
   `LeiIssuerId`, ...).
 
+[Unreleased]: https://github.com/ts-shimp/gleif-openapi/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ts-shimp/gleif-openapi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ts-shimp/gleif-openapi/releases/tag/v0.1.0
