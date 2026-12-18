@@ -80,8 +80,10 @@ jobs:
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: upstream/postman-collection
-          commit-message: "Update the stored GLEIF Postman collection"
-          title: "GLEIF's API documentation changed"
+          # Conventional Commits, like every other commit on main. With squash
+          # merges, a one-commit pull request lands under this message.
+          commit-message: "chore(upstream): update the stored GLEIF Postman collection"
+          title: "chore(upstream): update the stored GLEIF Postman collection"
           body: |
             The weekly check found a change in GLEIF's Postman documentation.
 
