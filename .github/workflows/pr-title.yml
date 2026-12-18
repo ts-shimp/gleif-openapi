@@ -1,0 +1,26 @@
+name: PR title
+
+# Pull requests are squash-merged and the squash commit takes the pull
+# request's title, so a Conventional Commits title keeps main's history
+# conventional. Pull requests opened by GitHub Actions with GITHUB_TOKEN do
+# not start workflows; weekly.yml sets their titles itself.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    name: Check the title follows Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # The description starts in lower case: "fix(sort): allow ...".
+          subjectPattern: ^(?![A-Z]).+$
+          subjectPatternError: |
+            The description "{subject}" in "{title}" must start with a lower-case letter.
