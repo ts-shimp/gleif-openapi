@@ -23,6 +23,7 @@
 #   - page-deep-object
 #   - pagination-other-endpoints
 #   - filter-deep-object
+#   - filter-value-patterns
 #   - filter-other-endpoints
 #   - sort-params
 #   - jsonapi-meta-and-links
@@ -9907,7 +9908,11 @@ components:
           type: string
           description: Legal name of the entity.
         entity.category:
-          $ref: '#/components/schemas/EntityCategory'
+          type: string
+          description: 'Entity category: `FUND`, `BRANCH`, `SOLE_PROPRIETOR`, `GENERAL`, `RESIDENT_GOVERNMENT_ENTITY`,
+            `INTERNATIONAL_ORGANIZATION`.'
+          example: FUND
+          pattern: ^!?(FUND|BRANCH|SOLE_PROPRIETOR|GENERAL|RESIDENT_GOVERNMENT_ENTITY|INTERNATIONAL_ORGANIZATION)(,(FUND|BRANCH|SOLE_PROPRIETOR|GENERAL|RESIDENT_GOVERNMENT_ENTITY|INTERNATIONAL_ORGANIZATION))*$
         entity.legalAddress.country:
           type: string
           description: ISO 3166-1 alpha-2 country code of the legal address.
@@ -9916,7 +9921,11 @@ components:
           type: string
           description: Expiration date of the entity (YYYYMMDD).
         registration.status:
-          $ref: '#/components/schemas/RegistrationStatus'
+          type: string
+          description: 'LEI registration status: `ISSUED`, `LAPSED`, `MERGED`, `RETIRED`, `ANNULLED`,
+            `CANCELLED`, `TRANSFERRED`, `PENDING_TRANSFER`, `PENDING_ARCHIVAL`, `DUPLICATE`.'
+          example: ISSUED
+          pattern: ^!?(ISSUED|LAPSED|MERGED|RETIRED|ANNULLED|CANCELLED|TRANSFERRED|PENDING_TRANSFER|PENDING_ARCHIVAL|DUPLICATE)(,(ISSUED|LAPSED|MERGED|RETIRED|ANNULLED|CANCELLED|TRANSFERRED|PENDING_TRANSFER|PENDING_ARCHIVAL|DUPLICATE))*$
       additionalProperties:
         type: string
         description: Other fields can be filtered too. `/api/v1/fields` lists every field that can be
@@ -10867,30 +10876,6 @@ components:
       properties:
         pagination:
           $ref: '#/components/schemas/PaginationMeta'
-    EntityCategory:
-      type: string
-      description: Entity category.
-      enum:
-      - FUND
-      - BRANCH
-      - SOLE_PROPRIETOR
-      - GENERAL
-      - RESIDENT_GOVERNMENT_ENTITY
-      - INTERNATIONAL_ORGANIZATION
-    RegistrationStatus:
-      type: string
-      description: LEI registration status.
-      enum:
-      - ISSUED
-      - LAPSED
-      - MERGED
-      - RETIRED
-      - ANNULLED
-      - CANCELLED
-      - TRANSFERRED
-      - PENDING_TRANSFER
-      - PENDING_ARCHIVAL
-      - DUPLICATE
     FieldDataType:
       type: string
       description: Data type of the field.

@@ -1,5 +1,8 @@
 # gleif-openapi
 
+[![CI](https://github.com/ts-shimp/gleif-openapi/actions/workflows/ci.yml/badge.svg)](https://github.com/ts-shimp/gleif-openapi/actions/workflows/ci.yml)
+[![Weekly check](https://github.com/ts-shimp/gleif-openapi/actions/workflows/weekly.yml/badge.svg)](https://github.com/ts-shimp/gleif-openapi/actions/workflows/weekly.yml)
+
 [日本語](README.ja.md)
 
 A corrected, validated and configurable OpenAPI specification for the
@@ -14,7 +17,9 @@ That makes it hard to generate clients or tools from it.
 
 This project keeps the upstream file untouched and applies a list of
 **fixes** to it. Each fix has an ID, so you can choose which ones you want.
-Every fix was checked against the live API, and a weekly job keeps checking.
+Every fix that changes what the spec says about the API's behaviour was
+checked against the live API, and a weekly job compares the built spec with
+the live API again.
 
 ## Download
 
@@ -40,8 +45,10 @@ each fix. In short:
 - **Completeness**: fields and relationships the live API returns but the
   upstream file omits, pagination/filter/sort on endpoints where they were
   verified to work, and the 400/404 error responses.
-- **Validation**: `pattern` for every kind of `{id}`, enums for formats,
-  completion fields, categories and statuses.
+- **Validation**: `pattern` for every kind of `{id}`, enums for export formats
+  and completion fields, and patterns for the entity category and
+  registration status filters that still accept the filter operators
+  (`!LAPSED`, `ISSUED,LAPSED`).
 - **Style**: `page[size]`/`page[number]` and `filter[...]` as `deepObject`
   parameters, so clients get typed `page` and `filter` arguments.
 - **Structure**: identical inline schemas moved to `components` and shared
@@ -104,6 +111,13 @@ To add a fix, write a function in `src/gleif_openapi/fixes/`, register it
 with `@fix(...)`, add its ID to `ORDER` in `fixes/__init__.py`, then rebuild
 `dist/` and `docs/fixes.md`. Explain in the docstring why the fix is right
 and how it was verified; the docstring becomes its documentation.
+
+## Contributing
+
+Bug reports are welcome, especially where the spec and the live API disagree:
+open an [issue](https://github.com/ts-shimp/gleif-openapi/issues/new/choose)
+with the request you sent and what came back. See
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 

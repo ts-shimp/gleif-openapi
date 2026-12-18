@@ -1,0 +1,21 @@
+name: Bug or improvement
+description: A problem with the build tool, a profile or the generated spec that is not an API mismatch, or an idea for a new fix.
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, or what you would like to change, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command or code generator (with version) you used, and its output.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: For example v0.2.0, or a commit.

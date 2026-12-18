@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions about LEI data or the GLEIF API itself
+    url: https://www.gleif.org/en/contact
+    about: This project only maintains an OpenAPI description. Ask GLEIF about the data and the service.

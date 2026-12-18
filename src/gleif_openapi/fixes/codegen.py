@@ -335,8 +335,6 @@ INLINE_SCHEMA_NAMES: dict[str, str | list[str]] = {
     "GoldenCopy": "GoldenCopyMeta#goldenCopy",
     "PageMeta": "/api/v1/countries#200.meta",
     # Enums
-    "EntityCategory": "LeiRecordFilter#entity.category",
-    "RegistrationStatus": "LeiRecordFilter#registration.status",
     "FieldDataType": "FieldDefinitionFilter#data_type",
     "AutocompletionField": "/api/v1/autocompletions#query.field",
     "FuzzyCompletionField": "/api/v1/fuzzycompletions#query.field",

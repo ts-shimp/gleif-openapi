@@ -33,6 +33,7 @@ ORDER = [
     "page-deep-object",
     "pagination-other-endpoints",
     "filter-deep-object",
+    "filter-value-patterns",
     "filter-other-endpoints",
     "sort-params",
     "jsonapi-meta-and-links",

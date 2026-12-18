@@ -112,3 +112,30 @@ def completion_params(spec, ctx):
             elif param.get("name") == "q":
                 schema["type"] = "string"
                 schema["minLength"] = 1
+
+
+def operator_pattern(values: list[str]) -> str:
+    """A pattern for a filter value made of known values with the filter
+    operators: `A`, `!A`, `A,B` (any of) and `!A,B` (none of)."""
+    one = "(" + "|".join(values) + ")"
+    return f"^!?{one}(,{one})*$"
+
+
+@fix(
+    "filter-value-patterns",
+    category="validation",
+    summary="Check `filter[entity.category]` and `filter[registration.status]` values, operators included.",
+    requires=["filter-deep-object"],
+)
+def filter_value_patterns(spec, ctx):
+    """`entity.category` and `registration.status` take a fixed set of
+    values, but a filter value can also carry operators: `!LAPSED` (not),
+    `ISSUED,LAPSED` (any of) and `!ISSUED,LAPSED` (none of). An `enum` would
+    reject those valid requests, so the values are checked with a `pattern`
+    such as `^!?(ISSUED|LAPSED|...)(,(ISSUED|LAPSED|...))*$` instead. The
+    live contract tests send each operator and check the results."""
+    from .parameters import ENTITY_CATEGORIES, REGISTRATION_STATUSES
+
+    props = spec["components"]["schemas"]["LeiRecordsFilter"]["properties"]
+    props["entity.category"]["pattern"] = operator_pattern(ENTITY_CATEGORIES)
+    props["registration.status"]["pattern"] = operator_pattern(REGISTRATION_STATUSES)
