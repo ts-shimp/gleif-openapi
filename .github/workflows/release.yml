@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v0.2.0 to publish the built specifications as release assets.
+# Push a tag such as v0.3.0 to publish the built specifications as release assets.
 on:
   push:
     tags: ["v*"]

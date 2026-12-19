@@ -28,6 +28,6 @@ body:
     id: version
     attributes:
       label: Spec file and version
-      description: For example `openapi.yaml` from v0.2.0, or a commit.
+      description: For example `openapi.yaml` from v0.3.0, or a commit.
     validations:
       required: true
