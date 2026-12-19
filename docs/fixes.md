@@ -27,6 +27,7 @@ Enable or disable any of them with a profile; see the README.
 | [`page-deep-object`](#page-deep-object) | style | Merge `page[size]` and `page[number]` into one `page` parameter with `style: deepObject`. | ✓ |  |  |
 | [`pagination-other-endpoints`](#pagination-other-endpoints) | completeness | Add pagination to ten list endpoints where the live API supports it. | ✓ |  | ✓ |
 | [`filter-deep-object`](#filter-deep-object) | style | Define `filter[...]` of `/api/v1/lei-records` as one `filter` parameter with `style: deepObject`. | ✓ |  |  |
+| [`filter-value-patterns`](#filter-value-patterns) | validation | Check `filter[entity.category]` and `filter[registration.status]` values, operators included. | ✓ |  |  |
 | [`filter-other-endpoints`](#filter-other-endpoints) | completeness | Add `filter` to five more endpoints where filtering was verified on the live API. | ✓ |  |  |
 | [`sort-params`](#sort-params) | completeness | Add the `sort` parameter to `/api/v1/lei-records`, `/api/v1/countries` and `/api/v1/jurisdictions`. | ✓ |  | ✓ |
 | [`jsonapi-meta-and-links`](#jsonapi-meta-and-links) | completeness | Add the top-level `meta` (golden copy date, pagination) and pagination `links` the API returns. | ✓ |  | ✓ |
@@ -308,6 +309,23 @@ defines them as an object parameter `filter` with the documented fields
 as properties.
 
 Source: [`src/gleif_openapi/fixes/parameters.py`](../src/gleif_openapi/fixes/parameters.py)
+
+## filter-value-patterns
+
+*Category: validation*
+  
+*Requires: `filter-deep-object`*
+
+Check `filter[entity.category]` and `filter[registration.status]` values, operators included.
+
+`entity.category` and `registration.status` take a fixed set of
+values, but a filter value can also carry operators: `!LAPSED` (not),
+`ISSUED,LAPSED` (any of) and `!ISSUED,LAPSED` (none of). An `enum` would
+reject those valid requests, so the values are checked with a `pattern`
+such as `^!?(ISSUED|LAPSED|...)(,(ISSUED|LAPSED|...))*$` instead. The
+live contract tests send each operator and check the results.
+
+Source: [`src/gleif_openapi/fixes/validation.py`](../src/gleif_openapi/fixes/validation.py)
 
 ## filter-other-endpoints
 

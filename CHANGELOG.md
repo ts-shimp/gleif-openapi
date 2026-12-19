@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `filter-value-patterns` fix (`validation`): `filter[entity.category]` and
+  `filter[registration.status]` of `/api/v1/lei-records` are checked with a
+  pattern that accepts the filter operators: negation (`!LAPSED`), any of
+  (`ISSUED,LAPSED`) and none of (`!ISSUED,LAPSED`).
+- Issue forms, a fuller contributing guide and project URLs in `pyproject.toml`.
+
+### Fixed
+
+- `filter-deep-object` no longer puts an `enum` on `entity.category` and
+  `registration.status`: it rejected valid filter values with operators. The
+  values are listed in the descriptions. The `EntityCategory` and
+  `RegistrationStatus` schemas are gone; generated clients take a string.
+- `CANCELLED` and `TRANSFERRED` are no longer listed as
+  `filter[registration.status]` values: the API rejects them with 400
+  "Invalid enum value".
+- The Japanese README and explanation are up to date with v0.2.0.
+
 ## [0.2.0] - 2026-12-17
 
 Generated clients get readable, stable class names. Class names differ from

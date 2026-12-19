@@ -13,7 +13,7 @@ GLEIF 公式の API ドキュメント(Postman)をもとにしたオリジナル
 以下、行った改良を「なぜ必要か」も含めて、OpenAPI に詳しくない方にもわかるように説明します。
 各見出しの下に、対応する修正 ID を記載しています。
 
-## 1. 明らかな誤りの修正
+## 1. 明らかな誤りと記載漏れの修正
 
 ### 1-1. パスの誤字
 
@@ -51,7 +51,7 @@ GLEIF公式サイトに [`GLEIF-API-Changes-Documentation.html`](https://www.gle
 - `entity.eventGroups`(合併・社名変更などのイベント履歴)
 - `relationships` に追加された各種リレーションシップ: `ultimate-children`、`associated-entity`、`successor-entity`、`successor-entities`、`field-modifications`、およびファンド関連(`fund-manager`、`managed-funds`、`umbrella-fund`、`sub-funds`、`master-fund`、`feeder-funds`)・支店関連(`head-office`、`branches`)のリレーションシップ
 
-これらをすべて `modified.yaml` に追加しました(該当する関係が実際に存在する場合のみレスポンスに含まれるため、いずれも必須項目にはしていません)。
+これらをすべて改良版の仕様書に追加しました(該当する関係が実際に存在する場合のみレスポンスに含まれるため、いずれも必須項目にはしていません)。
 
 ### 1-7. `registration-agents` の `id` の形式が他と異なっていた
 
@@ -70,7 +70,7 @@ GLEIF公式サイトに [`GLEIF-API-Changes-Documentation.html`](https://www.gle
 ### 1-9. `field` / `q` パラメータの誤り
 
 > 対応する修正 ID: `completion-params`
-`fuzzycompletions` と `autocompletions` の `field` パラメータについて、当初は「`/api/v1/fields` エンドポイントが返す全フィールドが使える」という前提で定義していましたが、これは誤りでした。実際に `field=entity.legalName` を `autocompletions` に投げると `"Field 'entity.legalName' not supported for autocompletion."` という400エラーが返り、`fuzzycompletions` と `autocompletions` とでは使えるフィールドの集合が異なることが確認できました。それぞれ個別に `enum` を定義し、`field` と `q` の両方を必須(`required: true`)に修正しています(この修正は指摘を受けて先に適用済みでした)。
+`fuzzycompletions` と `autocompletions` の `field` パラメータについて、当初は「`/api/v1/fields` エンドポイントが返す全フィールドが使える」という前提で定義していましたが、これは誤りでした。実際に `field=entity.legalName` を `autocompletions` に投げると `"Field 'entity.legalName' not supported for autocompletion."` という400エラーが返り、`fuzzycompletions` と `autocompletions` とでは使えるフィールドの集合が異なることが確認できました。それぞれ個別に `enum` を定義し、`field` と `q` の両方を必須(`required: true`)に修正しています。
 
 ### 1-10. 網羅的な実リクエスト調査で判明したその他の差分
 
@@ -78,7 +78,7 @@ GLEIF公式サイトに [`GLEIF-API-Changes-Documentation.html`](https://www.gle
 ここまでは「オリジナルの仕様書の記載」や「Web上の公式ドキュメント」を起点に確認すべき箇所を絞り込み、実リクエストは確認程度に留めていました。しかし、それでは実際の挙動と仕様書の差を埋めきれないため、42個の全エンドポイントに対して `sort` / `filter` / `page` の境界値や未文書のパラメータ組み合わせを一つずつ実際に試し、以下の追加の差分を発見しました。
 
 **`sort` パラメータが使えるのは実は `lei-records`・`countries`・`jurisdictions` の3つだけ**
-`entity-legal-forms`・`regions`・`registration-authorities`・`lei-issuers`・`vlei-issuers`・`fields`・`official-organizational-roles`・`registration-agents` に `sort=name` 等を試したところ、すべて `"Sort parameter name is not allowed."` という400エラーになりました。`countries` と `jurisdictions` では `sort=code` と `sort=name` の両方が実際に動作することを確認したため、この2エンドポイントにのみ `sort` パラメータ(`enum: [code, name]`)を追加しました。
+`entity-legal-forms`・`regions`・`registration-authorities`・`lei-issuers`・`vlei-issuers`・`fields`・`official-organizational-roles`・`registration-agents` に `sort=name` 等を試したところ、すべて `"Sort parameter name is not allowed."` という400エラーになりました。`countries` と `jurisdictions` では `sort=code` と `sort=name` の両方が実際に動作することを確認したため、この2エンドポイントにのみ `sort` パラメータ(`enum: [code, name, -code, -name]`。先頭の `-` は降順)を追加しました。
 
 **`filter` が「効いているように見えて実は何もしていない」エンドポイントがあった**
 これが今回の調査で最も重要な発見です。`filter[country]=US` のような形で `entity-legal-forms` にリクエストを送ると、一見正しく絞り込まれた結果が返るように見えました。しかし `filter[country]=ZZZ_NONEXISTENT`(存在しないはずの値)や `filter[bogusxyz]=US`(存在しないキー)を試しても**まったく同じ結果 (全3599件) が返り続けた**ため、`entity-legal-forms` の `filter` パラメータは実際には何の絞り込みも行っておらず、指定したキーの値に関わらず常に全件を返す「サイレントな無視(no-op)」であることが判明しました。同様の挙動が `vlei-issuers`、`registration-authorities`、`regions` でも確認されました。これらのエンドポイントには誤解を招くため `filter` パラメータを**追加しませんでした**。
@@ -108,7 +108,7 @@ GLEIF公式サイトに [`GLEIF-API-Changes-Documentation.html`](https://www.gle
 
 ## 2. パラメータへの検証ルール(enum / pattern / minimum / maximum)の追加
 
-> 対応する修正 ID: `id-path-patterns`, `export-format-enum`, `completion-params`
+> 対応する修正 ID: `id-path-patterns`, `export-format-enum`, `completion-params`, `filter-value-patterns`
 
 改良前は、たとえば「LEIコードを渡すべきパラメータ」でも `type: string` としか書かれておらず、どんな文字列でも(たとえば空文字列でも)仕様上は許容されてしまう状態でした。これでは、クライアント側のコード生成ツールを使っても入力ミスに気づけません。
 
@@ -120,7 +120,8 @@ GLEIF公式サイトに [`GLEIF-API-Changes-Documentation.html`](https://www.gle
 - **`page[size]`**: 「1〜200の範囲」と説明文に書かれていたのに検証ルールが無かったため、`minimum: 1, maximum: 200` を追加。
 - **`page[number]`**: `minimum: 1` を追加。
 - **`format`(エクスポートAPI)**: 説明文に「csv, xlsx, json, xml が使える」と書かれていたので `enum` にしました。
-- **`filter`(下記参照)**: 代表的な検索条件については `enum` も付与しました(例: `registration.status` の取り得る値など)。
+- **`filter`(下記参照)**: 取り得る値が決まっている `registration.status`(登録状況)と `entity.category`(法人の種類)には、値を検査する `pattern` を付けました。
+  単純な `enum` にしなかったのは、フィルタの値には演算子が付けられるためです。`!LAPSED`(LAPSED 以外)、`ISSUED,LAPSED`(どちらか)、`!ISSUED,LAPSED`(どちらでもない)はどれも正しいリクエストですが、`enum: [ISSUED, LAPSED, ...]` だとクライアント側の検証で弾かれてしまいます。そこで「先頭に `!` があってもよく、決まった値をカンマでつないだもの」を表す正規表現 `^!?(ISSUED|LAPSED|...)(,(ISSUED|LAPSED|...))*$` にしています。実際の API にこれらの演算子を送り、正しく絞り込まれることを契約テストで確認しています。
 
 こうすることで、OpenAPIを読み込むツール(Swagger UI、コード生成ツールなど)が自動的に「範囲外の値」や「不正な形式」をエラーとして検出できるようになります。
 
@@ -177,7 +178,7 @@ filter[registration.status]=LAPSED
       lei: { type: string }
       entity.legalName: { type: string }
       entity.legalAddress.country: { type: string, example: DE }
-      registration.status: { type: string, enum: [ISSUED, LAPSED, ...] }
+      registration.status: { type: string, pattern: '^!?(ISSUED|LAPSED|...)(,(ISSUED|LAPSED|...))*$' }
       # ...
     additionalProperties:
       type: string   # fields エンドポイントで列挙される他のフィールドにも対応
@@ -216,14 +217,21 @@ filter[registration.status]=LAPSED
 
 対応表にない部品が上流に増えた場合は自動命名の名前のまま残るか、インラインのまま残ります。そのときはテスト(`test_every_schema_has_a_chosen_name`、`test_no_inline_object_is_left`)が失敗して知らせます。
 
-## 6. その他の改良
+## 6. コード生成ツール向けの改良
+
+> 対応する修正 ID: `operation-ids`, `single-tags`
+
+- **`operationId` の付与**: 原本の各操作には `operationId`(操作の名前)がありませんでした。コード生成ツールは `operationId` をメソッド名にするため、無いとパスから機械的に作った長い名前になります。すべての操作に `getLeiRecord`(1件取得)、`listLeiRecords`(一覧)、`listDirectChildren` のような名前を付けました。
+- **タグを1つに**: 原本では1つの操作に複数のタグ(分類)が付いていることがあり、コード生成ツールが同じメソッドを複数のクラスに重複して生成していました。操作ごとにリソースを表すタグを1つだけ残し、タグの一覧を仕様書の先頭に宣言しています。
+
+## 7. その他の改良
 
 > 対応する修正 ID: `openapi-3-0-3`, `export-content-types`
 
-- `openapi: 3.0.0` → `3.0.3`(3.0系の最新パッチバージョン)に更新しました。3.1への移行も検討しましたが、`nullable` の扱いなど破壊的な変更を伴うため、今回は安全のため見送りました。将来的な改善候補として記録しておきます。
+- `openapi: 3.0.0` → `3.0.3`(3.0系の最新パッチバージョン)に更新しました。3.1への移行も検討しましたが、`nullable` の扱いなど破壊的な変更を伴い、3.1 に対応していないツールもまだあるため見送りました。
 - エクスポートAPI(`/export/v1/lei-records.{format}`)のレスポンスに、フォーマットごとのContent-Type(`text/csv`, `application/xml` など)を明記しました。
 
-## 7. 実 API との自動照合で見つかった差分
+## 8. 実 API との自動照合で見つかった差分
 
 GitHub Actions で全 GET エンドポイントを実際に呼び出し、レスポンスを仕様書と機械的に照合する仕組み(契約テスト)を作りました。初回の実行で 37 件の不一致が見つかり、以下の修正を追加・訂正しています。
 
@@ -285,6 +293,6 @@ uv run gleif-openapi list                 # 修正の一覧
 
 ## 今後の改善候補
 
-- OpenAPI 3.1への完全移行(`nullable` を `type` の配列表記に置き換えるなど)
-- `filter` パラメータで指定できるフィールドを `/api/v1/fields` エンドポイントの内容から動的に生成すること(現状は代表的なフィールドのみ手動で列挙)
-- エラーレスポンス(4xx/5xx)のスキーマがオリジナル仕様書にほぼ存在しないため、実際にエラーを発生させて調査すること
+- OpenAPI 3.1 版の提供(`nullable` を `type` の配列表記に置き換えるなど)。3.0.3 版と並べて選べるようにする案です。
+- `filter` パラメータで指定できるフィールドを `/api/v1/fields` エンドポイントの内容から生成すること(現状は代表的なフィールドのみ手動で列挙し、残りは `additionalProperties` で受け付けています)。
+- レート制限(`429 Too Many Requests`)のレスポンスの追加。

@@ -21,6 +21,9 @@ classifiers = [
 
 [project.urls]
 Repository = "https://github.com/ts-shimp/gleif-openapi"
+Documentation = "https://github.com/ts-shimp/gleif-openapi/blob/main/docs/fixes.md"
+Issues = "https://github.com/ts-shimp/gleif-openapi/issues"
+Changelog = "https://github.com/ts-shimp/gleif-openapi/blob/main/CHANGELOG.md"
 
 [project.scripts]
 gleif-openapi = "gleif_openapi.cli:main"

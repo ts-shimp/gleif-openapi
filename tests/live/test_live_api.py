@@ -242,3 +242,63 @@ def test_sort_both_directions(path, field):
         assert len(data) >= 2
         firsts[value] = key(data[0])
     assert firsts[field] != firsts[f"-{field}"], f"same first item in both directions: {firsts}"
+
+
+# Filter values with operators, and the registration statuses every returned
+# record may have.
+STATUS_FILTER_CHECKS = {
+    "LAPSED": {"LAPSED"},
+    "ISSUED,LAPSED": {"ISSUED", "LAPSED"},
+    "!ISSUED": {
+        "LAPSED",
+        "MERGED",
+        "RETIRED",
+        "ANNULLED",
+        "PENDING_TRANSFER",
+        "PENDING_ARCHIVAL",
+        "DUPLICATE",
+    },
+    "!ISSUED,LAPSED": {
+        "MERGED",
+        "RETIRED",
+        "ANNULLED",
+        "PENDING_TRANSFER",
+        "PENDING_ARCHIVAL",
+        "DUPLICATE",
+    },
+}
+
+
+@pytest.mark.parametrize("value", list(STATUS_FILTER_CHECKS))
+def test_registration_status_filter_operators(value):
+    """`filter[registration.status]` accepts negation and OR, the spec's
+    pattern accepts the value, and the API returns only matching records."""
+    pattern = _resolve(spec()["components"]["schemas"]["LeiRecordFilter"])["properties"][
+        "registration.status"
+    ]["pattern"]
+    assert re.search(pattern, value), f"{value} does not match {pattern}"
+    query = {
+        "filter[registration.status]": value,
+        "filter[entity.legalAddress.country]": "DE",
+        "page[size]": "20",
+    }
+    response = fetch(f"{BASE_URL}/api/v1/lei-records?{urlencode(query)}")
+    assert response.status_code == 200, response.text[:300]
+    data = response.json()["data"]
+    assert data, "no records returned"
+    statuses = {item["attributes"]["registration"]["status"] for item in data}
+    assert statuses <= STATUS_FILTER_CHECKS[value], (
+        f"unexpected statuses {statuses - STATUS_FILTER_CHECKS[value]}"
+    )
+
+
+@pytest.mark.parametrize("field", ["registration.status", "entity.category"])
+def test_filter_values_are_accepted(field):
+    """Every value listed in the filter description is accepted by the API.
+    It rejects values it does not know with 400 "Invalid enum value"."""
+    from gleif_openapi.fixes.parameters import ENTITY_CATEGORIES, REGISTRATION_STATUSES
+
+    values = REGISTRATION_STATUSES if field == "registration.status" else ENTITY_CATEGORIES
+    query = {f"filter[{field}]": ",".join(values), "page[size]": "1"}
+    response = fetch(f"{BASE_URL}/api/v1/lei-records?{urlencode(query)}")
+    assert response.status_code == 200, response.text[:300]

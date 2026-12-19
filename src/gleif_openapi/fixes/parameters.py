@@ -65,6 +65,31 @@ def pagination_other_endpoints(spec, ctx):
         add_pagination(spec, spec["paths"][path]["get"], ctx)
 
 
+# Values of the LEI record fields that take a fixed set of values. They are
+# listed in the descriptions; `filter-value-patterns` turns them into
+# patterns that also accept the filter operators (`!X`, `X,Y`).
+ENTITY_CATEGORIES = [
+    "FUND",
+    "BRANCH",
+    "SOLE_PROPRIETOR",
+    "GENERAL",
+    "RESIDENT_GOVERNMENT_ENTITY",
+    "INTERNATIONAL_ORGANIZATION",
+]
+# CANCELLED and TRANSFERRED are registration statuses in the LEI data format
+# (CDF), but the API rejects them as filter values ("Invalid enum value"),
+# so they are not listed.
+REGISTRATION_STATUSES = [
+    "ISSUED",
+    "LAPSED",
+    "MERGED",
+    "RETIRED",
+    "ANNULLED",
+    "PENDING_TRANSFER",
+    "PENDING_ARCHIVAL",
+    "DUPLICATE",
+]
+
 LEI_RECORDS_FILTER_SCHEMA = {
     "type": "object",
     "description": (
@@ -86,15 +111,8 @@ LEI_RECORDS_FILTER_SCHEMA = {
         "entity.legalName": {"type": "string", "description": "Legal name of the entity."},
         "entity.category": {
             "type": "string",
-            "description": "Entity category.",
-            "enum": [
-                "FUND",
-                "BRANCH",
-                "SOLE_PROPRIETOR",
-                "GENERAL",
-                "RESIDENT_GOVERNMENT_ENTITY",
-                "INTERNATIONAL_ORGANIZATION",
-            ],
+            "description": "Entity category: " + ", ".join(f"`{v}`" for v in ENTITY_CATEGORIES) + ".",
+            "example": "FUND",
         },
         "entity.legalAddress.country": {
             "type": "string",
@@ -107,19 +125,10 @@ LEI_RECORDS_FILTER_SCHEMA = {
         },
         "registration.status": {
             "type": "string",
-            "description": "LEI registration status.",
-            "enum": [
-                "ISSUED",
-                "LAPSED",
-                "MERGED",
-                "RETIRED",
-                "ANNULLED",
-                "CANCELLED",
-                "TRANSFERRED",
-                "PENDING_TRANSFER",
-                "PENDING_ARCHIVAL",
-                "DUPLICATE",
-            ],
+            "description": "LEI registration status: "
+            + ", ".join(f"`{v}`" for v in REGISTRATION_STATUSES)
+            + ".",
+            "example": "ISSUED",
         },
     },
     "additionalProperties": {

@@ -147,3 +147,29 @@ def test_no_inline_object_is_left(upstream, profile):
 
     spec = apply_fixes(upstream, load_profile(profile).enabled)
     assert [anchor for anchor, _p, _k, node in _schema_sites(spec) if needs_name(node)] == []
+
+
+@pytest.mark.parametrize(
+    "value,valid",
+    [
+        ("ISSUED", True),
+        ("!LAPSED", True),
+        ("ISSUED,LAPSED", True),
+        ("!ISSUED,LAPSED,RETIRED", True),
+        ("BOGUS", False),
+        ("issued", False),
+        ("ISSUED,", False),
+        ("!!ISSUED", False),
+        ("ISSUED,!LAPSED", False),
+    ],
+)
+def test_filter_value_patterns_accept_operators(upstream, value, valid):
+    """The filter values with a fixed set of values accept negation and OR
+    (`!A`, `A,B`, `!A,B`) and nothing else."""
+    import re
+
+    spec = apply_fixes(upstream, load_profile("default").enabled)
+    props = spec["components"]["schemas"]["LeiRecordFilter"]["properties"]
+    assert bool(re.search(props["registration.status"]["pattern"], value)) is valid
+    category = value.replace("ISSUED", "FUND").replace("LAPSED", "BRANCH").replace("RETIRED", "GENERAL")
+    assert bool(re.search(props["entity.category"]["pattern"], category)) is valid
