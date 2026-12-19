@@ -21,6 +21,7 @@ CATEGORIES = {
     "style": "Parameter serialization changes (deepObject for page[] and filter[]).",
     "structure": "Refactoring that moves duplicated definitions into components and $ref.",
     "codegen": "Names that code generators use: operationId and tags.",
+    "metadata": "Information about the spec itself: origin, contact and links.",
     "version": "OpenAPI version handling.",
 }
 

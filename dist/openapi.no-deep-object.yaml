@@ -30,6 +30,7 @@
 #   - inline-schema-names
 #   - operation-ids
 #   - single-tags
+#   - spec-metadata
 #   - openapi-3-0-3
 # Source and documentation: https://github.com/ts-shimp/gleif-openapi
 # ------------------------------------------------------------------
@@ -38,6 +39,12 @@ info:
   title: GLEIF API
   version: 1.0.0
   description: |-
+    > **Unofficial specification.** This is a corrected and validated version of the
+    > GLEIF API specification, maintained by the community project
+    > [gleif-openapi](https://github.com/ts-shimp/gleif-openapi). It is not published or endorsed by GLEIF.
+    > Report problems with the specification at [https://github.com/ts-shimp/gleif-openapi/issues](https://github.com/ts-shimp/gleif-openapi/issues).
+    > The API itself and its data are provided by GLEIF.
+
     This **quick-start guide** presents:
 
     - an overview of the GLEIF API v1.0 for developers and others, with
@@ -300,6 +307,10 @@ info:
     Please refer instead to the LEI Data Terms of Use available here: [https://www.gleif.org/en/meta/lei-data-terms-of-use/](https://www.gleif.org/en/meta/lei-data-terms-of-use/)
 
     # Endpoint Listing
+  termsOfService: https://www.gleif.org/en/meta/lei-data-terms-of-use/
+  contact:
+    name: gleif-openapi
+    url: https://github.com/ts-shimp/gleif-openapi/issues
 servers:
 - url: https://api.gleif.org
 paths:
@@ -11355,3 +11366,6 @@ tags:
 - name: registration-authorities
 - name: registration-agents
 - name: export
+externalDocs:
+  description: GLEIF API documentation (official, Postman)
+  url: https://documenter.getpostman.com/view/7679680/SVYrrxuU

@@ -38,6 +38,7 @@ Enable or disable any of them with a profile; see the README.
 | [`inline-schema-names`](#inline-schema-names) | codegen | Move the remaining inline objects and enums into named components, such as `CountryResponse`. | ✓ |  | ✓ |
 | [`operation-ids`](#operation-ids) | codegen | Give every operation an `operationId` such as `getLeiRecord` or `listDirectChildren`. | ✓ |  | ✓ |
 | [`single-tags`](#single-tags) | codegen | Keep one tag per operation (its resource) and declare the tags at the top level. | ✓ |  | ✓ |
+| [`spec-metadata`](#spec-metadata) | metadata | Say that the spec is unofficial and add contact, terms of use and a link to GLEIF's documentation. | ✓ |  | ✓ |
 | [`openapi-3-0-3`](#openapi-3-0-3) | version | Declare OpenAPI 3.0.3 (the latest 3.0 patch release) instead of 3.0.0. | ✓ |  | ✓ |
 
 ## Categories
@@ -48,6 +49,7 @@ Enable or disable any of them with a profile; see the README.
 - **style**: Parameter serialization changes (deepObject for page[] and filter[]).
 - **structure**: Refactoring that moves duplicated definitions into components and $ref.
 - **codegen**: Names that code generators use: operationId and tags.
+- **metadata**: Information about the spec itself: origin, contact and links.
 - **version**: OpenAPI version handling.
 
 ## export-path-typo
@@ -497,6 +499,19 @@ the first tag, the resource, is kept, and all tags are declared in the
 top-level `tags` list.
 
 Source: [`src/gleif_openapi/fixes/codegen.py`](../src/gleif_openapi/fixes/codegen.py)
+
+## spec-metadata
+
+*Category: metadata*
+
+Say that the spec is unofficial and add contact, terms of use and a link to GLEIF's documentation.
+
+API directories and documentation tools show `info` and `externalDocs`
+to readers. Without this, a reader of the corrected spec cannot tell that
+it is not GLEIF's own, nor where to report a problem with it. The notice
+goes before GLEIF's own description, which is kept unchanged.
+
+Source: [`src/gleif_openapi/fixes/metadata.py`](../src/gleif_openapi/fixes/metadata.py)
 
 ## openapi-3-0-3
 

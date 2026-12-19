@@ -173,3 +173,14 @@ def test_filter_value_patterns_accept_operators(upstream, value, valid):
     assert bool(re.search(props["registration.status"]["pattern"], value)) is valid
     category = value.replace("ISSUED", "FUND").replace("LAPSED", "BRANCH").replace("RETIRED", "GENERAL")
     assert bool(re.search(props["entity.category"]["pattern"], category)) is valid
+
+
+def test_spec_metadata_keeps_upstream_description(upstream):
+    """The notice is added once, in front of GLEIF's own description."""
+    from gleif_openapi.fixes.metadata import NOTICE
+
+    spec = apply_fixes(upstream, load_profile("default").enabled)
+    description = spec["info"]["description"]
+    assert description == NOTICE + upstream["info"]["description"]
+    assert spec["info"]["contact"]["url"].endswith("/gleif-openapi/issues")
+    assert spec["externalDocs"]["url"].startswith("https://documenter.getpostman.com/")
