@@ -254,8 +254,6 @@ STATUS_FILTER_CHECKS = {
         "MERGED",
         "RETIRED",
         "ANNULLED",
-        "CANCELLED",
-        "TRANSFERRED",
         "PENDING_TRANSFER",
         "PENDING_ARCHIVAL",
         "DUPLICATE",
@@ -264,8 +262,6 @@ STATUS_FILTER_CHECKS = {
         "MERGED",
         "RETIRED",
         "ANNULLED",
-        "CANCELLED",
-        "TRANSFERRED",
         "PENDING_TRANSFER",
         "PENDING_ARCHIVAL",
         "DUPLICATE",
@@ -294,3 +290,15 @@ def test_registration_status_filter_operators(value):
     assert statuses <= STATUS_FILTER_CHECKS[value], (
         f"unexpected statuses {statuses - STATUS_FILTER_CHECKS[value]}"
     )
+
+
+@pytest.mark.parametrize("field", ["registration.status", "entity.category"])
+def test_filter_values_are_accepted(field):
+    """Every value listed in the filter description is accepted by the API.
+    It rejects values it does not know with 400 "Invalid enum value"."""
+    from gleif_openapi.fixes.parameters import ENTITY_CATEGORIES, REGISTRATION_STATUSES
+
+    values = REGISTRATION_STATUSES if field == "registration.status" else ENTITY_CATEGORIES
+    query = {f"filter[{field}]": ",".join(values), "page[size]": "1"}
+    response = fetch(f"{BASE_URL}/api/v1/lei-records?{urlencode(query)}")
+    assert response.status_code == 200, response.text[:300]

@@ -9923,9 +9923,9 @@ components:
         registration.status:
           type: string
           description: 'LEI registration status: `ISSUED`, `LAPSED`, `MERGED`, `RETIRED`, `ANNULLED`,
-            `CANCELLED`, `TRANSFERRED`, `PENDING_TRANSFER`, `PENDING_ARCHIVAL`, `DUPLICATE`.'
+            `PENDING_TRANSFER`, `PENDING_ARCHIVAL`, `DUPLICATE`.'
           example: ISSUED
-          pattern: ^!?(ISSUED|LAPSED|MERGED|RETIRED|ANNULLED|CANCELLED|TRANSFERRED|PENDING_TRANSFER|PENDING_ARCHIVAL|DUPLICATE)(,(ISSUED|LAPSED|MERGED|RETIRED|ANNULLED|CANCELLED|TRANSFERRED|PENDING_TRANSFER|PENDING_ARCHIVAL|DUPLICATE))*$
+          pattern: ^!?(ISSUED|LAPSED|MERGED|RETIRED|ANNULLED|PENDING_TRANSFER|PENDING_ARCHIVAL|DUPLICATE)(,(ISSUED|LAPSED|MERGED|RETIRED|ANNULLED|PENDING_TRANSFER|PENDING_ARCHIVAL|DUPLICATE))*$
       additionalProperties:
         type: string
         description: Other fields can be filtered too. `/api/v1/fields` lists every field that can be

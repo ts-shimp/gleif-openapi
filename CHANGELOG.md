@@ -20,6 +20,9 @@ All notable changes to this project are documented here. The format follows
   `registration.status`: it rejected valid filter values with operators. The
   values are listed in the descriptions. The `EntityCategory` and
   `RegistrationStatus` schemas are gone; generated clients take a string.
+- `CANCELLED` and `TRANSFERRED` are no longer listed as
+  `filter[registration.status]` values: the API rejects them with 400
+  "Invalid enum value".
 - The Japanese README and explanation are up to date with v0.2.0.
 
 ## [0.2.0] - 2026-12-17

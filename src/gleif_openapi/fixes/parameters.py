@@ -76,14 +76,15 @@ ENTITY_CATEGORIES = [
     "RESIDENT_GOVERNMENT_ENTITY",
     "INTERNATIONAL_ORGANIZATION",
 ]
+# CANCELLED and TRANSFERRED are registration statuses in the LEI data format
+# (CDF), but the API rejects them as filter values ("Invalid enum value"),
+# so they are not listed.
 REGISTRATION_STATUSES = [
     "ISSUED",
     "LAPSED",
     "MERGED",
     "RETIRED",
     "ANNULLED",
-    "CANCELLED",
-    "TRANSFERRED",
     "PENDING_TRANSFER",
     "PENDING_ARCHIVAL",
     "DUPLICATE",
