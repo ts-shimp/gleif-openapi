@@ -18,4 +18,4 @@ body:
     id: version
     attributes:
       label: Version
-      description: For example v0.2.0, or a commit.
+      description: For example v0.3.0, or a commit.

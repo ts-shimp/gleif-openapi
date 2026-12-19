@@ -1,6 +1,6 @@
 [project]
 name = "gleif-openapi"
-version = "0.2.0"
+version = "0.3.0"
 description = "Corrected, validated and configurable OpenAPI specification for the GLEIF API"
 readme = "README.md"
 license = "MIT"

@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+Filters on `/api/v1/lei-records` accept the operators the API supports. The
+`EntityCategory` and `RegistrationStatus` schemas are removed, so regenerate
+clients that were built from v0.2.0 and pass these filters as strings.
+
 ### Added
 
 - `filter-value-patterns` fix (`validation`): `filter[entity.category]` and
@@ -24,6 +30,10 @@ All notable changes to this project are documented here. The format follows
   `filter[registration.status]` values: the API rejects them with 400
   "Invalid enum value".
 - The Japanese README and explanation are up to date with v0.2.0.
+
+### Changed
+
+- The `default` profile applies all 32 fixes (31 in v0.2.0).
 
 ## [0.2.0] - 2026-12-17
 
@@ -86,6 +96,7 @@ First release. Migrated from `gleif-api-mod`.
 - The `{id}` path parameter is defined once per resource (`LeiRecordId`,
   `LeiIssuerId`, ...).
 
-[Unreleased]: https://github.com/ts-shimp/gleif-openapi/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ts-shimp/gleif-openapi/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ts-shimp/gleif-openapi/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ts-shimp/gleif-openapi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ts-shimp/gleif-openapi/releases/tag/v0.1.0
