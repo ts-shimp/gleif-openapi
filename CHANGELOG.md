@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `spec-metadata` fix (new `metadata` category): `info.description` starts
+  with a notice that the spec is unofficial and says where to report
+  problems; `info.contact`, `info.termsOfService` and `externalDocs` (GLEIF's
+  Postman documentation) are added. API directories such as APIs.guru show
+  these fields to readers.
+
 ## [0.3.0] - 2026-12-19
 
 Filters on `/api/v1/lei-records` accept the operators the API supports. The

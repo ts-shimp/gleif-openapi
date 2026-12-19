@@ -226,10 +226,11 @@ filter[registration.status]=LAPSED
 
 ## 7. その他の改良
 
-> 対応する修正 ID: `openapi-3-0-3`, `export-content-types`
+> 対応する修正 ID: `openapi-3-0-3`, `export-content-types`, `spec-metadata`
 
 - `openapi: 3.0.0` → `3.0.3`(3.0系の最新パッチバージョン)に更新しました。3.1への移行も検討しましたが、`nullable` の扱いなど破壊的な変更を伴い、3.1 に対応していないツールもまだあるため見送りました。
 - エクスポートAPI(`/export/v1/lei-records.{format}`)のレスポンスに、フォーマットごとのContent-Type(`text/csv`, `application/xml` など)を明記しました。
+- 仕様書の説明文(`info.description`)の先頭に「GLEIF 公式ではなく、このプロジェクトが修正した非公式の仕様書であること」と問題の報告先を書き、`info.contact`(報告先)、`info.termsOfService`(GLEIF のデータ利用規約)、`externalDocs`(GLEIF 公式の Postman ドキュメント)を追加しました。APIs.guru のような API ディレクトリやドキュメント表示ツールは、これらの項目を読者に表示します。
 
 ## 8. 実 API との自動照合で見つかった差分
 

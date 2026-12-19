@@ -6,7 +6,7 @@ response to every operation that has query parameters, so it runs after
 every fix that adds parameters).
 """
 
-from . import codegen, completeness, correctness, parameters, structure, validation, version  # noqa: F401
+from . import codegen, completeness, correctness, metadata, parameters, structure, validation, version  # noqa: F401
 
 ORDER = [
     # correctness
@@ -46,6 +46,8 @@ ORDER = [
     "inline-schema-names",
     "operation-ids",
     "single-tags",
+    # metadata
+    "spec-metadata",
     # version
     "openapi-3-0-3",
 ]
