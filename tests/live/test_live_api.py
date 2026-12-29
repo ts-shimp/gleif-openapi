@@ -7,7 +7,8 @@ specification:
 - ``test_response_matches_spec``: the status code is documented and the body
   validates against its schema.
 - ``test_no_undocumented_fields``: the body has no field the schema does not
-  describe. This is how new fields added by GLEIF are noticed.
+  describe, and no value where the schema gives no type. This is how new
+  fields added by GLEIF, and fields that used to be always `null`, are noticed.
 
 The API allows 60 requests a minute, so requests are spaced out.
 """
@@ -165,8 +166,30 @@ def test_response_matches_spec(path, url):
     openapi().validate_response(RequestsOpenAPIRequest(response.request), RequestsOpenAPIResponse(response))
 
 
+# Keywords that say what a value looks like. A schema without any of them
+# accepts every value, so validation cannot fail on it.
+SHAPE_KEYWORDS = {"type", "properties", "items", "additionalProperties", "enum", "allOf", "anyOf", "oneOf"}
+
+# Fields known to have values although the spec gives them no type yet:
+# upstream's example was `null` or an empty list. Remove a line once the field
+# is typed; do not add new ones without a reason.
+KNOWN_UNTYPED = (
+    ".entity.category",
+    ".entity.legalName.language",
+    ".entity.otherAddresses[]",
+    ".entity.successorEntity.lei",
+    ".attributes.localOrganizationName",
+    ".attributes.registration.corroborationReference",
+    ".attributes.valueOld",
+)
+
+
 def _undocumented(value, schema: dict, where: str, found: list[str]) -> None:
     schema = _resolve(schema)
+    if value is not None and not SHAPE_KEYWORDS & schema.keys():
+        if not where.endswith(KNOWN_UNTYPED):
+            found.append(f"{where} (no type in the spec, got {type(value).__name__})")
+        return
     if isinstance(value, dict):
         props = schema.get("properties")
         extra = schema.get("additionalProperties")

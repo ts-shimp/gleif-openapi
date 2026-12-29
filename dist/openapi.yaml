@@ -10303,6 +10303,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OtherValidationAuthority'
+    OpenSupplyHubReference:
+      type: object
+      properties:
+        osid:
+          type: string
+          description: Open Supply Hub ID (OS ID).
+          example: JP2025352FT7F4G
+        entityLevel:
+          nullable: true
+          description: Only `null` has been observed so far, so no type is given.
     LeiRecordAttributes:
       type: object
       properties:
@@ -10351,9 +10361,12 @@ components:
           description: LSEG (Refinitiv) PermID. Returned by the live API but missing from the upstream
             spec.
         openSupplyHub:
+          type: array
           nullable: true
-          description: Open Supply Hub ID. Only `null` has been observed so far, so no type is given.
-            Returned by the live API but missing from the upstream spec.
+          items:
+            $ref: '#/components/schemas/OpenSupplyHubReference'
+          description: Open Supply Hub IDs of the entity. Returned by the live API but missing from the
+            upstream spec.
         conformityFlag:
           type: string
           nullable: true

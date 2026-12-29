@@ -76,8 +76,23 @@ LEI_RECORD_ATTRIBUTES = {
         "description": f"LSEG (Refinitiv) PermID. {_UNDOCUMENTED}",
     },
     "openSupplyHub": {
+        "type": "array",
         "nullable": True,
-        "description": f"Open Supply Hub ID. Only `null` has been observed so far, so no type is given. {_UNDOCUMENTED}",
+        "items": {
+            "type": "object",
+            "properties": {
+                "osid": {
+                    "type": "string",
+                    "description": "Open Supply Hub ID (OS ID).",
+                    "example": "JP2025352FT7F4G",
+                },
+                "entityLevel": {
+                    "nullable": True,
+                    "description": "Only `null` has been observed so far, so no type is given.",
+                },
+            },
+        },
+        "description": f"Open Supply Hub IDs of the entity. {_UNDOCUMENTED}",
     },
     "conformityFlag": {
         "type": "string",
