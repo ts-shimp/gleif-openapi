@@ -10168,9 +10168,11 @@ components:
           type: string
     RegionName:
       type: object
+      description: Name of a region in one language.
       properties:
         language:
           type: string
+          nullable: true
         name:
           type: string
     RelatedEntity:
@@ -10746,12 +10748,16 @@ components:
       properties:
         localName:
           type: string
+          nullable: true
         language:
           type: string
+          nullable: true
         languageCode:
           type: string
+          nullable: true
         transliteratedName:
           type: string
+          nullable: true
     EntityLegalFormAttributes:
       type: object
       properties:
@@ -10759,11 +10765,13 @@ components:
           type: string
         country:
           type: string
+          nullable: true
         jurisdiction:
           type: string
           nullable: true
         countryCode:
           type: string
+          nullable: true
         subdivisionCode:
           type: string
           nullable: true
@@ -10834,10 +10842,13 @@ components:
       properties:
         country:
           type: string
+          nullable: true
         countryCode:
           type: string
+          nullable: true
         jurisdiction:
           type: string
+          nullable: true
     RegistrationAuthorityAttributes:
       type: object
       properties:
@@ -10851,12 +10862,14 @@ components:
           type: string
         internationalOrganizationName:
           type: string
+          nullable: true
         localOrganizationName:
           nullable: true
           type: string
         website:
           type: string
           format: uri
+          nullable: true
         jurisdictions:
           type: array
           items:
@@ -11113,6 +11126,7 @@ components:
           type: string
         valueNew:
           type: string
+          nullable: true
         context:
           $ref: '#/components/schemas/FieldModificationContext'
     FieldModificationContext:

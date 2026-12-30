@@ -29,6 +29,13 @@ All notable changes to this project are documented here. The format follows
 - The live contract tests report a value found where the spec gives no type.
   Such a schema accepts everything, so the wrong `openSupplyHub` went
   unnoticed.
+- `nullable-attributes` covers more fields that are `null` on some live
+  records: `website`, `internationalOrganizationName` and `jurisdictions` of
+  registration authorities, `country`, `countryCode` and `names` of entity
+  legal forms, `valueNew` of field modifications, and the `language` of region
+  names. Clients that validate responses failed on them.
+- The live contract tests read 200 items per list instead of 2, so that rare
+  `null` values are noticed.
 
 ## [0.3.0] - 2026-12-19
 

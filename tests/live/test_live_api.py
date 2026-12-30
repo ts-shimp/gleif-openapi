@@ -107,7 +107,8 @@ def _cases():
             url_path = path.replace("{id}", str(example))
         query = QUERY.get(path)
         if query is None and any(_resolve(p).get("name") == "page" for p in op.get("parameters") or []):
-            query = {"page[size]": "2"}
+            # The largest page: rare `null` values show up only in many items.
+            query = {"page[size]": "200"}
         url = BASE_URL + url_path + ("?" + urlencode(query) if query else "")
         yield pytest.param(path, url, id=path)
 

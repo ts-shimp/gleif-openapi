@@ -241,7 +241,7 @@ GitHub Actions で全 GET エンドポイントを実際に呼び出し、レス
 - **CDF で任意項目のフィールドを `nullable` に**(`lei-record-optional-fields`)
   `entity.registeredAs` や `registration.validatedAs` など、LEI のデータ形式(CDF)で任意とされている項目は、実際に `null` が返ります。
 - **その他の `null` 許容**(`nullable-attributes`、`jsonapi-meta-and-links`)
-  `jurisdictions` の `name`、ページ情報の `from` / `to`(結果が0件のとき)などです。
+  `jurisdictions` の `name`、登録機関の `website`、変更履歴の `valueNew`、ページ情報の `from` / `to`(結果が0件のとき)などです。
 - **型の指定がない項目に型を追加**(`untyped-fields`)
   原本の例が `null` や空の配列だった項目には、型がありませんでした。実際のレスポンスを調べ、`entity.category`、`entity.otherAddresses`、変更履歴の `valueOld` などに型を付けました。`entity.expiration` のように `null` しか確認できない項目は、推測せず未指定のままにしています。
 - **誤った `format` の削除**(`bogus-formats`)
