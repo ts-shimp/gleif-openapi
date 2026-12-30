@@ -135,6 +135,7 @@ SCHEMA_NAMES = {
     "EntityEvent": "EntityEventGroup#events[]",
     "EntityEventAffectedField": "EntityEvent#affectedFields[]",
     "OtherValidationAuthority": "LeiRecordRegistration#otherValidationAuthorities[]",
+    "ValidationAuthorityReference": "OtherValidationAuthority#validatedAt",
     "OpenSupplyHubReference": "LeiRecordAttributes#openSupplyHub[]",
     "ParentRelationshipLinks": "LeiRecordRelationships#direct-parent.links",
     "ToOneRelationshipLinks": "LeiRecordRelationships#head-office.links",
@@ -342,7 +343,6 @@ INLINE_SCHEMA_NAMES: dict[str, str | list[str]] = {
     "FuzzyCompletionField": "/api/v1/fuzzycompletions#query.field",
     "ExportFormat": "/export/v1/lei-records.{format}#path.format",
     # Parts of LEI and relationship records
-    "ValidationAuthorityReference": "OtherValidationAuthority#validatedAt",
     "RelationshipExtension": "RelationshipRecordAttributes#extension",
     "ReportingExceptionRelationships": "ReportingException#relationships",
     # Sub-resources of LEI records

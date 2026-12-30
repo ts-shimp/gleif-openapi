@@ -110,8 +110,17 @@ LEI_RECORD_ATTRIBUTES = {
 )
 def lei_record_attributes(spec, ctx):
     """These attributes appear in every LEI record returned by the live API
-    but are not described upstream. They are nullable."""
+    but are not described upstream. They are nullable. `other` is also added to
+    `validatedAt` of `otherValidationAuthorities`; it is present only when the
+    authority is not in GLEIF's list."""
     add_missing_properties(spec, {"entity", "registration"}, LEI_RECORD_ATTRIBUTES)
+
+    def callback(schema):
+        validated_at = _find(schema, "otherValidationAuthorities.[].validatedAt")
+        if isinstance(validated_at, dict) and "properties" in validated_at:
+            validated_at["properties"].setdefault("other", copy.deepcopy(_OTHER_AUTHORITY))
+
+    walk_object_schemas(spec["paths"], callback)
 
 
 _FROM_CHANGELOG = 'Listed in GLEIF\'s "GLEIF API Changes" document but missing from the upstream spec.'

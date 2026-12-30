@@ -34,8 +34,11 @@ All notable changes to this project are documented here. The format follows
   registration authorities, `country`, `countryCode` and `names` of entity
   legal forms, `valueNew` of field modifications, and the `language` of region
   names. Clients that validate responses failed on them.
-- The live contract tests read 200 items per list instead of 2, so that rare
-  `null` values are noticed.
+- `lei-record-attributes` adds `validatedAt.other` to
+  `registration.otherValidationAuthorities`.
+- The live contract tests read every page of the shorter lists, and 200 LEI
+  records for each of several countries, statuses and categories, so that rare
+  values are noticed.
 
 ## [0.3.0] - 2026-12-19
 

@@ -10079,6 +10079,15 @@ components:
           type: string
         postalCode:
           type: string
+    ValidationAuthorityReference:
+      type: object
+      properties:
+        id:
+          type: string
+        other:
+          type: string
+          description: The authority, as free text, when it is not in GLEIF's Registration Authorities
+            List.
     PaginationMeta:
       type: object
       properties:
@@ -10927,11 +10936,6 @@ components:
       - xlsx
       - json
       - xml
-    ValidationAuthorityReference:
-      type: object
-      properties:
-        id:
-          type: string
     RelationshipExtension:
       type: object
       properties:

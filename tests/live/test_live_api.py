@@ -6,6 +6,9 @@ specification:
 
 - ``test_response_matches_spec``: the status code is documented and the body
   validates against its schema.
+- ``test_every_item_matches_spec`` and ``test_lei_record_samples_match_spec``:
+  the same two checks on many more items, because rare values (a `null` in two
+  of 3,600 legal forms) do not show up on the first page.
 - ``test_no_undocumented_fields``: the body has no field the schema does not
   describe, and no value where the schema gives no type. This is how new
   fields added by GLEIF, and fields that used to be always `null`, are noticed.
@@ -26,6 +29,7 @@ import pytest
 import requests
 from openapi_core import OpenAPI
 from openapi_core.contrib.requests import RequestsOpenAPIRequest, RequestsOpenAPIResponse
+from openapi_core.exceptions import OpenAPIError
 
 from gleif_openapi.pipeline import apply_fixes, load_spec
 from gleif_openapi.profiles import load_profile
@@ -107,7 +111,6 @@ def _cases():
             url_path = path.replace("{id}", str(example))
         query = QUERY.get(path)
         if query is None and any(_resolve(p).get("name") == "page" for p in op.get("parameters") or []):
-            # The largest page: rare `null` values show up only in many items.
             query = {"page[size]": "200"}
         url = BASE_URL + url_path + ("?" + urlencode(query) if query else "")
         yield pytest.param(path, url, id=path)
@@ -205,6 +208,83 @@ def test_no_undocumented_fields(path, url):
     found: list[str] = []
     _undocumented(response.json(), schema, "$", found)
     assert not found, "fields missing from the spec:\n" + "\n".join(sorted(set(found)))
+
+
+# Lists short enough to read in full: together about 100 pages of 200 items.
+FULL_LISTS = [
+    "/api/v1/countries",
+    "/api/v1/entity-legal-forms",
+    "/api/v1/fields",
+    "/api/v1/jurisdictions",
+    "/api/v1/lei-issuers",
+    "/api/v1/official-organizational-roles",
+    "/api/v1/regions",
+    "/api/v1/registration-agents",
+    "/api/v1/registration-authorities",
+    "/api/v1/vlei-issuers",
+]
+
+# There are millions of LEI records, so read one page for each of several
+# kinds of record. Different issuers, statuses and categories fill in
+# different fields.
+LEI_RECORD_SAMPLES = [
+    *(("entity.legalAddress.country", c) for c in ("CN", "DE", "FR", "IN", "JP", "NG", "RU", "US")),
+    *(("registration.status", s) for s in ("LAPSED", "RETIRED", "ANNULLED", "DUPLICATE", "PENDING_TRANSFER")),
+    *(
+        ("entity.category", c)
+        for c in (
+            "FUND",
+            "BRANCH",
+            "SOLE_PROPRIETOR",
+            "RESIDENT_GOVERNMENT_ENTITY",
+            "INTERNATIONAL_ORGANIZATION",
+        )
+    ),
+]
+
+
+def _problems(path: str, response: requests.Response) -> set[str]:
+    """How ``response`` differs from the spec. List positions are left out, so
+    that the same problem in many items is reported once."""
+    assert response.status_code == 200, response.text[:300]
+    found: list[str] = []
+    try:
+        openapi().validate_response(
+            RequestsOpenAPIRequest(response.request), RequestsOpenAPIResponse(response)
+        )
+    except OpenAPIError as error:
+        details = getattr(error.__cause__, "schema_errors", None) or [error]
+        for detail in details:
+            where = "".join(
+                "[]" if isinstance(key, int) else f".{key}" for key in getattr(detail, "absolute_path", [])
+            )
+            found.append(f"${where}: {str(getattr(detail, 'message', detail))[:200]}")
+    content = spec()["paths"][path]["get"]["responses"]["200"]["content"]
+    _undocumented(response.json(), content["application/vnd.api+json"]["schema"], "$", found)
+    return set(found)
+
+
+@pytest.mark.parametrize("path", FULL_LISTS)
+def test_every_item_matches_spec(path):
+    problems: set[str] = set()
+    page = last = 1
+    while page <= last:
+        query = {"page[size]": "200", "page[number]": str(page)} if page > 1 else {"page[size]": "200"}
+        response = fetch(f"{BASE_URL}{path}?{urlencode(query)}")
+        problems |= _problems(path, response)
+        # `registration-agents` returns everything at once, without `meta`.
+        last = response.json().get("meta", {}).get("pagination", {}).get("lastPage", 1)
+        page += 1
+    assert not problems, "differences from the spec:\n" + "\n".join(sorted(problems))
+
+
+@pytest.mark.parametrize("field,value", LEI_RECORD_SAMPLES)
+def test_lei_record_samples_match_spec(field, value):
+    path = "/api/v1/lei-records"
+    response = fetch(f"{BASE_URL}{path}?{urlencode({'page[size]': '200', f'filter[{field}]': value})}")
+    problems = _problems(path, response)
+    assert response.json()["data"], "no records returned"
+    assert not problems, "differences from the spec:\n" + "\n".join(sorted(problems))
 
 
 # Sort fields to check in both directions, with how to read the sort key
