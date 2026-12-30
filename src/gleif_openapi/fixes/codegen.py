@@ -129,6 +129,7 @@ SCHEMA_NAMES = {
     "LegalFormReference": "LeiRecordEntity#legalForm",
     "RelatedEntity": "LeiRecordEntity#associatedEntity",
     "EntityExpiration": "LeiRecordEntity#expiration",
+    "OtherEntityAddress": "LeiRecordEntity#otherAddresses[]",
     "SuccessorEntity": "LeiRecordEntity#successorEntities[]",
     "EntityEventGroup": "LeiRecordEntity#eventGroups[]",
     "EntityEvent": "EntityEventGroup#events[]",
@@ -355,6 +356,7 @@ INLINE_SCHEMA_NAMES: dict[str, str | list[str]] = {
     "FieldModificationListResponse": "/api/v1/lei-records/{id}/field-modifications#200",
     "FieldModification": "FieldModificationListResponse#data[]",
     "FieldModificationAttributes": "FieldModification#attributes",
+    "FieldModificationContext": "FieldModificationAttributes#context",
     # Completions
     "AutocompletionListResponse": "/api/v1/autocompletions#200",
     "Autocompletion": "AutocompletionListResponse#data[]",

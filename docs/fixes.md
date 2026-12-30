@@ -21,6 +21,7 @@ Enable or disable any of them with a profile; see the README.
 | [`lei-record-optional-fields`](#lei-record-optional-fields) | correctness | Mark the fields that are optional in the LEI data format (CDF) as nullable in LEI records. | ✓ | ✓ | ✓ |
 | [`nullable-attributes`](#nullable-attributes) | correctness | Mark attributes nullable where the live API returns `null` (for example `jurisdictions.name`). | ✓ | ✓ | ✓ |
 | [`resource-attributes`](#resource-attributes) | completeness | Add attributes and relationships missing from fields, regions and LEI issuers. | ✓ |  | ✓ |
+| [`untyped-fields`](#untyped-fields) | completeness | Give a type to fields whose upstream example was `null` or an empty list (for example `entity.category`). | ✓ |  | ✓ |
 | [`id-path-patterns`](#id-path-patterns) | validation | Add a `pattern` to every `{id}` path parameter (LEI, country code, RA code, ...). | ✓ |  | ✓ |
 | [`export-format-enum`](#export-format-enum) | validation | Restrict the export `format` path parameter to `csv`, `xlsx`, `json` and `xml`. | ✓ |  | ✓ |
 | [`completion-params`](#completion-params) | validation | Make `field` and `q` of the completion endpoints required, with an enum for `field`. | ✓ |  | ✓ |
@@ -230,6 +231,21 @@ Seen on the live API but missing upstream:
 - regions: `names`, the region's names in local languages;
 - LEI issuers: the `fundJurisdictions` relationship, and
   `isAccreditedForFunds` on their accredited jurisdictions.
+
+Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
+
+## untyped-fields
+
+*Category: completeness*
+
+Give a type to fields whose upstream example was `null` or an empty list (for example `entity.category`).
+
+Upstream derives types from one example, so a field that was `null` or
+`[]` there has no type. Such a schema accepts any value: validation cannot
+fail on it, and generated clients expose an unknown value. The types come
+from live responses; `associatedEntity` was always `null`, and its types
+come from `/api/v1/fields`. Other fields that have only ever been `null`
+(`entity.expiration`, for example) are left without a type.
 
 Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
 

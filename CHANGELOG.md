@@ -13,6 +13,13 @@ All notable changes to this project are documented here. The format follows
   problems; `info.contact`, `info.termsOfService` and `externalDocs` (GLEIF's
   Postman documentation) are added. API directories such as APIs.guru show
   these fields to readers.
+- `untyped-fields` fix (`completeness`): fields that upstream declares without
+  a type, because its example was `null` or an empty list, now have one:
+  `entity.category`, `entity.legalName.language`, `entity.otherAddresses`,
+  `entity.successorEntity`, `valueOld` and `context` of field modifications,
+  `enum` and `resource` of field definitions, and others. Generated clients
+  expose them as strings, lists or the new `OtherEntityAddress` and
+  `FieldModificationContext` classes instead of unknown values.
 
 ### Fixed
 
