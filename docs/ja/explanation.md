@@ -248,6 +248,7 @@ GitHub Actions で全 GET エンドポイントを実際に呼び出し、レス
   `permid`、`openSupplyHub`、`meta.goldenCopy.publishDate`、`fields` の `jsonPath` / `xpath`、`regions` の `names`、LEI 発行機関の `fundJurisdictions` などです。
 - **以前の改良の誤りの訂正**
   - `mic` は文字列ではなく配列でした(`lei-record-attributes`)。
+  - `openSupplyHub` は型を指定していませんでしたが、実際には `{osid, entityLevel}` のオブジェクトの配列、または `null` でした(`lei-record-attributes`)。型の指定がないスキーマはどんな値も受け入れるため、検証では見つかりませんでした。今は、型のない項目に値が入っていると実 API テストが知らせます。
   - 存在しない ID に対する 404 の本文は、プレーンテキストではなく JSON:API 形式のエラーでした。プレーンテキストになるのは一部の不正なパスのときだけです(`error-responses`)。
   - `{id}` パラメータの共通化で、LEI 発行機関のパスに LEI レコードの例が付いてしまっていました。リソースごとに1つ(`LeiRecordId`、`LeiIssuerId` など)に分けました(`shared-id-parameters`)。
 

@@ -134,6 +134,7 @@ SCHEMA_NAMES = {
     "EntityEvent": "EntityEventGroup#events[]",
     "EntityEventAffectedField": "EntityEvent#affectedFields[]",
     "OtherValidationAuthority": "LeiRecordRegistration#otherValidationAuthorities[]",
+    "OpenSupplyHubReference": "LeiRecordAttributes#openSupplyHub[]",
     "ParentRelationshipLinks": "LeiRecordRelationships#direct-parent.links",
     "ToOneRelationshipLinks": "LeiRecordRelationships#head-office.links",
     "ToManyRelationshipLinks": "LeiRecordRelationships#direct-children.links",

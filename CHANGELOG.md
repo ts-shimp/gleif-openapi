@@ -14,6 +14,15 @@ All notable changes to this project are documented here. The format follows
   Postman documentation) are added. API directories such as APIs.guru show
   these fields to readers.
 
+### Fixed
+
+- `openSupplyHub` of LEI records is an array of `OpenSupplyHubReference`
+  objects (`osid`, `entityLevel`) or `null`. It had no type, so generated
+  clients exposed it as an unknown value.
+- The live contract tests report a value found where the spec gives no type.
+  Such a schema accepts everything, so the wrong `openSupplyHub` went
+  unnoticed.
+
 ## [0.3.0] - 2026-12-19
 
 Filters on `/api/v1/lei-records` accept the operators the API supports. The

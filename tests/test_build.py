@@ -184,3 +184,14 @@ def test_spec_metadata_keeps_upstream_description(upstream):
     assert description == NOTICE + upstream["info"]["description"]
     assert spec["info"]["contact"]["url"].endswith("/gleif-openapi/issues")
     assert spec["externalDocs"]["url"].startswith("https://documenter.getpostman.com/")
+
+
+def test_open_supply_hub_is_typed(upstream):
+    """It was declared without a type, which accepts any value, so neither
+    validation nor generated clients knew that it is a list of objects."""
+    schemas = apply_fixes(upstream, load_profile("default").enabled)["components"]["schemas"]
+    field = schemas["LeiRecordAttributes"]["properties"]["openSupplyHub"]
+    assert field["type"] == "array"
+    assert field["nullable"] is True
+    assert field["items"] == {"$ref": "#/components/schemas/OpenSupplyHubReference"}
+    assert schemas["OpenSupplyHubReference"]["properties"].keys() == {"osid", "entityLevel"}
