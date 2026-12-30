@@ -195,3 +195,12 @@ def test_open_supply_hub_is_typed(upstream):
     assert field["nullable"] is True
     assert field["items"] == {"$ref": "#/components/schemas/OpenSupplyHubReference"}
     assert schemas["OpenSupplyHubReference"]["properties"].keys() == {"osid", "entityLevel"}
+
+
+def test_untyped_fields_keep_nullable_and_get_a_type(upstream):
+    schemas = apply_fixes(upstream, load_profile("default").enabled)["components"]["schemas"]
+    entity = schemas["LeiRecordEntity"]["properties"]
+    assert entity["category"] == {"nullable": True, "type": "string"}
+    assert entity["otherAddresses"]["items"] == {"$ref": "#/components/schemas/OtherEntityAddress"}
+    assert entity["legalAddress"] == {"$ref": "#/components/schemas/Address"}
+    assert entity["associatedEntity"] == entity["successorEntity"]

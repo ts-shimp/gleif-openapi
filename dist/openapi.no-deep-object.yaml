@@ -17,6 +17,7 @@
 #   - lei-record-optional-fields
 #   - nullable-attributes
 #   - resource-attributes
+#   - untyped-fields
 #   - id-path-patterns
 #   - export-format-enum
 #   - completion-params
@@ -9986,6 +9987,7 @@ components:
           type: string
         language:
           nullable: true
+          type: string
     OtherEntityName:
       type: object
       properties:
@@ -10016,6 +10018,7 @@ components:
           type: string
         mailRouting:
           nullable: true
+          type: string
         city:
           type: string
         region:
@@ -10034,6 +10037,9 @@ components:
           nullable: true
         other:
           nullable: true
+          type: string
+          description: The authority, as free text, when it is not in GLEIF's Registration Authorities
+            List.
     LegalFormReference:
       type: object
       properties:
@@ -10042,6 +10048,36 @@ components:
           nullable: true
         other:
           nullable: true
+          type: string
+    OtherEntityAddress:
+      type: object
+      description: Another address of the entity. Parts it does not have are left out.
+      properties:
+        fieldType:
+          type: string
+          description: '`OtherAddress` or `TransliteratedOtherAddress`.'
+        language:
+          type: string
+        type:
+          type: string
+          description: Kind of address, for example `ALTERNATIVE_LANGUAGE_LEGAL_ADDRESS` or `AUTO_ASCII_TRANSLITERATED_HEADQUARTERS_ADDRESS`.
+        addressLines:
+          type: array
+          items:
+            type: string
+        addressNumber:
+          type: string
+        addressNumberWithinBuilding:
+          type: string
+        mailRouting:
+          type: string
+        city:
+          type: string
+        region:
+          type: string
+        country:
+          type: string
+        postalCode:
           type: string
     PaginationMeta:
       type: object
@@ -10108,8 +10144,10 @@ components:
       properties:
         lei:
           nullable: true
+          type: string
         name:
           nullable: true
+          type: string
     EntityExpiration:
       type: object
       properties:
@@ -10197,6 +10235,7 @@ components:
           type: string
         category:
           nullable: true
+          type: string
         legalForm:
           $ref: '#/components/schemas/LegalFormReference'
         associatedEntity:
@@ -10209,7 +10248,8 @@ components:
           $ref: '#/components/schemas/RelatedEntity'
         otherAddresses:
           type: array
-          items: {}
+          items:
+            $ref: '#/components/schemas/OtherEntityAddress'
         creationDate:
           type: string
           format: date-time
@@ -10497,6 +10537,7 @@ components:
           type: string
         corroborationReference:
           nullable: true
+          type: string
     RelationshipRecordAttributes:
       type: object
       properties:
@@ -10773,10 +10814,12 @@ components:
           nullable: true
         localName:
           nullable: true
+          type: string
         internationalOrganizationName:
           type: string
         localOrganizationName:
           nullable: true
+          type: string
         website:
           type: string
           format: uri
@@ -11010,10 +11053,26 @@ components:
           format: date-time
         valueOld:
           nullable: true
+          type: string
         valueNew:
           type: string
         context:
-          nullable: true
+          $ref: '#/components/schemas/FieldModificationContext'
+    FieldModificationContext:
+      nullable: true
+      type: object
+      description: The relationship or reporting exception that was modified. `null` for changes to the
+        LEI record itself.
+      properties:
+        relationshipType:
+          type: string
+          example: IS_DIRECTLY_CONSOLIDATED_BY
+        endNode:
+          type: string
+          description: LEI at the end of the relationship.
+        exceptionCategory:
+          type: string
+          example: DIRECT_ACCOUNTING_CONSOLIDATION_PARENT
     AutocompletionListResponse:
       type: object
       properties:
@@ -11170,8 +11229,12 @@ components:
           type: string
         enum:
           nullable: true
+          type: array
+          items:
+            type: string
         resource:
           nullable: true
+          type: string
         sortable:
           type: boolean
         operators:

@@ -611,3 +611,111 @@ def lei_record_optional_fields(spec, ctx):
                     target["nullable"] = True
 
     walk_object_schemas(spec["paths"], callback)
+
+
+_STRING = {"type": "string"}
+
+# The description also keeps this object apart from `legalForm`, which has the
+# same properties, when `dedupe-schemas` merges equal schemas.
+_OTHER_AUTHORITY = {
+    "type": "string",
+    "description": "The authority, as free text, when it is not in GLEIF's Registration Authorities List.",
+}
+
+OTHER_ADDRESS = {
+    "type": "object",
+    "description": "Another address of the entity. Parts it does not have are left out.",
+    "properties": {
+        "fieldType": {
+            "type": "string",
+            "description": "`OtherAddress` or `TransliteratedOtherAddress`.",
+        },
+        "language": _STRING,
+        "type": {
+            "type": "string",
+            "description": "Kind of address, for example `ALTERNATIVE_LANGUAGE_LEGAL_ADDRESS` "
+            "or `AUTO_ASCII_TRANSLITERATED_HEADQUARTERS_ADDRESS`.",
+        },
+        "addressLines": {"type": "array", "items": _STRING},
+        "addressNumber": _STRING,
+        "addressNumberWithinBuilding": _STRING,
+        "mailRouting": _STRING,
+        "city": _STRING,
+        "region": _STRING,
+        "country": _STRING,
+        "postalCode": _STRING,
+    },
+}
+
+FIELD_MODIFICATION_CONTEXT = {
+    "type": "object",
+    "description": "The relationship or reporting exception that was modified. `null` for changes to the LEI record itself.",
+    "properties": {
+        "relationshipType": {"type": "string", "example": "IS_DIRECTLY_CONSOLIDATED_BY"},
+        "endNode": {"type": "string", "description": "LEI at the end of the relationship."},
+        "exceptionCategory": {"type": "string", "example": "DIRECT_ACCOUNTING_CONSOLIDATION_PARENT"},
+    },
+}
+
+# Properties upstream declares without a type, by the properties that identify
+# the object they belong to. Dots separate nested properties.
+UNTYPED_FIELDS = [
+    (
+        {"legalName", "legalAddress", "headquartersAddress"},
+        {
+            "category": _STRING,
+            "legalName.language": _STRING,
+            "legalAddress.mailRouting": _STRING,
+            "headquartersAddress.mailRouting": _STRING,
+            "registeredAt.other": _OTHER_AUTHORITY,
+            "associatedEntity.lei": _STRING,
+            "associatedEntity.name": _STRING,
+            "successorEntity.lei": _STRING,
+            "successorEntity.name": _STRING,
+            "otherAddresses.[]": OTHER_ADDRESS,
+        },
+    ),
+    ({"managingLou", "validatedAt"}, {"validatedAt.other": _OTHER_AUTHORITY}),
+    ({"managingLou", "corroborationReference"}, {"corroborationReference": _STRING}),
+    ({"modificationType", "valueOld"}, {"valueOld": _STRING, "context": FIELD_MODIFICATION_CONTEXT}),
+    (
+        {"localName", "localOrganizationName"},
+        {"localName": _STRING, "localOrganizationName": _STRING},
+    ),
+    (
+        {"data_type", "enum", "resource"},
+        {"enum": {"type": "array", "items": _STRING}, "resource": _STRING},
+    ),
+]
+
+
+@fix(
+    "untyped-fields",
+    category="completeness",
+    summary="Give a type to fields whose upstream example was `null` or an empty list (for example `entity.category`).",
+)
+def untyped_fields(spec, ctx):
+    """Upstream derives types from one example, so a field that was `null` or
+    `[]` there has no type. Such a schema accepts any value: validation cannot
+    fail on it, and generated clients expose an unknown value. The types come
+    from live responses; `associatedEntity` was always `null`, and its types
+    come from `/api/v1/fields`. Other fields that have only ever been `null`
+    (`entity.expiration`, for example) are left without a type."""
+
+    def find(schema, dotted):
+        for key in dotted.split("."):
+            if not isinstance(schema, dict):
+                return None
+            schema = schema.get("items") if key == "[]" else (schema.get("properties") or {}).get(key)
+        return schema
+
+    def callback(schema):
+        for signature, fields in UNTYPED_FIELDS:
+            if not signature <= schema["properties"].keys():
+                continue
+            for dotted, definition in fields.items():
+                target = find(schema, dotted)
+                if isinstance(target, dict) and not {"type", "$ref"} & target.keys():
+                    target.update(copy.deepcopy(definition))
+
+    walk_object_schemas(spec["paths"], callback)

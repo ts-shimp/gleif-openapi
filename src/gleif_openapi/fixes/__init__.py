@@ -25,6 +25,7 @@ ORDER = [
     "lei-record-optional-fields",
     "nullable-attributes",
     "resource-attributes",
+    "untyped-fields",
     # validation
     "id-path-patterns",
     "export-format-enum",
