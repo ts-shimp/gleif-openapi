@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+Response schemas match the live API more closely: fields that had no type get
+one, and more fields are nullable. Regenerate clients that were built from
+v0.3.0; values that were unknown are now strings, lists or objects, and some
+fields that were always present may be `null`.
+
 ### Added
 
 - `spec-metadata` fix (new `metadata` category): `info.description` starts
@@ -39,6 +46,10 @@ All notable changes to this project are documented here. The format follows
 - The live contract tests read every page of the shorter lists, and 200 LEI
   records for each of several countries, statuses and categories, so that rare
   values are noticed.
+
+### Changed
+
+- The `default` profile applies all 34 fixes (32 in v0.3.0).
 
 ## [0.3.0] - 2026-12-19
 
@@ -130,7 +141,8 @@ First release. Migrated from `gleif-api-mod`.
 - The `{id}` path parameter is defined once per resource (`LeiRecordId`,
   `LeiIssuerId`, ...).
 
-[Unreleased]: https://github.com/ts-shimp/gleif-openapi/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ts-shimp/gleif-openapi/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ts-shimp/gleif-openapi/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ts-shimp/gleif-openapi/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ts-shimp/gleif-openapi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ts-shimp/gleif-openapi/releases/tag/v0.1.0
