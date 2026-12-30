@@ -152,7 +152,9 @@ Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/c
 Add `mic`, `ocid`, `qcc`, `gem`, `spglobal`, `permid`, `openSupplyHub` and `conformityFlag` to LEI record attributes.
 
 These attributes appear in every LEI record returned by the live API
-but are not described upstream. They are nullable.
+but are not described upstream. They are nullable. `other` is also added to
+`validatedAt` of `otherValidationAuthorities`; it is present only when the
+authority is not in GLEIF's list.
 
 Source: [`src/gleif_openapi/fixes/completeness.py`](../src/gleif_openapi/fixes/completeness.py)
 

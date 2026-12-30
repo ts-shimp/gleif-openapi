@@ -110,8 +110,17 @@ LEI_RECORD_ATTRIBUTES = {
 )
 def lei_record_attributes(spec, ctx):
     """These attributes appear in every LEI record returned by the live API
-    but are not described upstream. They are nullable."""
+    but are not described upstream. They are nullable. `other` is also added to
+    `validatedAt` of `otherValidationAuthorities`; it is present only when the
+    authority is not in GLEIF's list."""
     add_missing_properties(spec, {"entity", "registration"}, LEI_RECORD_ATTRIBUTES)
+
+    def callback(schema):
+        validated_at = _find(schema, "otherValidationAuthorities.[].validatedAt")
+        if isinstance(validated_at, dict) and "properties" in validated_at:
+            validated_at["properties"].setdefault("other", copy.deepcopy(_OTHER_AUTHORITY))
+
+    walk_object_schemas(spec["paths"], callback)
 
 
 _FROM_CHANGELOG = 'Listed in GLEIF\'s "GLEIF API Changes" document but missing from the upstream spec.'
@@ -440,14 +449,41 @@ def jsonapi_meta_and_links(spec, ctx):
     walk_object_schemas(spec["paths"], callback)
 
 
+def _find(schema, dotted: str):
+    """The schema at ``dotted``, where `[]` stands for the items of an array."""
+    for key in dotted.split("."):
+        if not isinstance(schema, dict):
+            return None
+        schema = schema.get("items") if key == "[]" else (schema.get("properties") or {}).get(key)
+    return schema
+
+
 # Attributes that are `null` on some live records but not marked nullable,
-# because upstream's single example had a value.
+# because upstream's single example had a value. Dots separate nested
+# properties, `[]` stands for the items of an array.
 NULLABLE_ATTRIBUTES = {
     "fields": ["operators", "enum", "resource"],
-    "entity-legal-forms": ["jurisdiction", "subdivisionCode"],
+    "entity-legal-forms": [
+        "country",
+        "countryCode",
+        "jurisdiction",
+        "subdivisionCode",
+        "names.[].localName",
+        "names.[].language",
+        "names.[].languageCode",
+        "names.[].transliteratedName",
+    ],
     "jurisdictions": ["name"],
     "regions": ["name"],
-    "registration-authorities": ["internationalName"],
+    "registration-authorities": [
+        "internationalName",
+        "internationalOrganizationName",
+        "website",
+        "jurisdictions.[].country",
+        "jurisdictions.[].countryCode",
+        "jurisdictions.[].jurisdiction",
+    ],
+    "lei-records/{id}/field-modifications": ["valueNew"],
 }
 
 
@@ -466,7 +502,7 @@ def nullable_attributes(spec, ctx):
             if not attributes:
                 continue
             for name in names:
-                prop = (attributes.get("properties") or {}).get(name)
+                prop = _find(attributes, name)
                 if isinstance(prop, dict):
                     prop["nullable"] = True
 
@@ -508,7 +544,12 @@ def resource_attributes(spec, ctx):
                     "description": "Names of the region, by language.",
                     "items": {
                         "type": "object",
-                        "properties": {"language": {"type": "string"}, "name": {"type": "string"}},
+                        # Keeps it apart from an entity's `legalName` in `dedupe-schemas`.
+                        "description": "Name of a region in one language.",
+                        "properties": {
+                            "language": {"type": "string", "nullable": True},
+                            "name": {"type": "string"},
+                        },
                     },
                 }
             }
@@ -702,19 +743,12 @@ def untyped_fields(spec, ctx):
     come from `/api/v1/fields`. Other fields that have only ever been `null`
     (`entity.expiration`, for example) are left without a type."""
 
-    def find(schema, dotted):
-        for key in dotted.split("."):
-            if not isinstance(schema, dict):
-                return None
-            schema = schema.get("items") if key == "[]" else (schema.get("properties") or {}).get(key)
-        return schema
-
     def callback(schema):
         for signature, fields in UNTYPED_FIELDS:
             if not signature <= schema["properties"].keys():
                 continue
             for dotted, definition in fields.items():
-                target = find(schema, dotted)
+                target = _find(schema, dotted)
                 if isinstance(target, dict) and not {"type", "$ref"} & target.keys():
                     target.update(copy.deepcopy(definition))
 

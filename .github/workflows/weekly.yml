@@ -44,10 +44,11 @@ jobs:
           path: live-responses/
           retention-days: 14
       # Pushes that change the checks print the responses into the log, for
-      # people (and agents) who cannot download artifacts.
+      # people (and agents) who cannot download artifacts. Full pages of long
+      # lists are left out; they are in the artifact.
       - name: Print the responses
         if: always() && github.event_name != 'schedule'
-        run: for f in live-responses/*.json; do echo "=== $f"; cat "$f"; echo; done
+        run: find live-responses -name "*.json" -size -100k | sort | while read -r f; do echo "=== $f"; cat "$f"; echo; done
       - name: Open or update an issue on failure
         if: failure() && github.event_name != 'pull_request'
         env:

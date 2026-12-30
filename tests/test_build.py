@@ -204,3 +204,5 @@ def test_untyped_fields_keep_nullable_and_get_a_type(upstream):
     assert entity["otherAddresses"]["items"] == {"$ref": "#/components/schemas/OtherEntityAddress"}
     assert entity["legalAddress"] == {"$ref": "#/components/schemas/Address"}
     assert entity["associatedEntity"] == entity["successorEntity"]
+    # Not merged with the equal-looking name of a region.
+    assert entity["legalName"] == {"$ref": "#/components/schemas/LocalizedName"}

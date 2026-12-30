@@ -6535,6 +6535,7 @@ paths:
                               nullable: true
                             valueNew:
                               type: string
+                              nullable: true
                             context:
                               nullable: true
               example:
@@ -11391,11 +11392,13 @@ paths:
                               type: string
                             country:
                               type: string
+                              nullable: true
                             jurisdiction:
                               type: string
                               nullable: true
                             countryCode:
                               type: string
+                              nullable: true
                             subdivisionCode:
                               type: string
                               nullable: true
@@ -11411,12 +11414,16 @@ paths:
                                 properties:
                                   localName:
                                     type: string
+                                    nullable: true
                                   language:
                                     type: string
+                                    nullable: true
                                   languageCode:
                                     type: string
+                                    nullable: true
                                   transliteratedName:
                                     type: string
+                                    nullable: true
                         links:
                           type: object
                           properties:
@@ -11639,11 +11646,13 @@ paths:
                             type: string
                           country:
                             type: string
+                            nullable: true
                           jurisdiction:
                             type: string
                             nullable: true
                           countryCode:
                             type: string
+                            nullable: true
                           subdivisionCode:
                             type: string
                             nullable: true
@@ -11659,12 +11668,16 @@ paths:
                               properties:
                                 localName:
                                   type: string
+                                  nullable: true
                                 language:
                                   type: string
+                                  nullable: true
                                 languageCode:
                                   type: string
+                                  nullable: true
                                 transliteratedName:
                                   type: string
+                                  nullable: true
                       links:
                         type: object
                         properties:
@@ -12559,11 +12572,13 @@ paths:
                               nullable: true
                             internationalOrganizationName:
                               type: string
+                              nullable: true
                             localOrganizationName:
                               nullable: true
                             website:
                               type: string
                               format: uri
+                              nullable: true
                             jurisdictions:
                               type: array
                               items:
@@ -12571,10 +12586,13 @@ paths:
                                 properties:
                                   country:
                                     type: string
+                                    nullable: true
                                   countryCode:
                                     type: string
+                                    nullable: true
                                   jurisdiction:
                                     type: string
+                                    nullable: true
                         links:
                           type: object
                           properties:
@@ -12783,11 +12801,13 @@ paths:
                             nullable: true
                           internationalOrganizationName:
                             type: string
+                            nullable: true
                           localOrganizationName:
                             nullable: true
                           website:
                             type: string
                             format: uri
+                            nullable: true
                           jurisdictions:
                             type: array
                             items:
@@ -12795,10 +12815,13 @@ paths:
                               properties:
                                 country:
                                   type: string
+                                  nullable: true
                                 countryCode:
                                   type: string
+                                  nullable: true
                                 jurisdiction:
                                   type: string
+                                  nullable: true
                       links:
                         type: object
                         properties:

@@ -241,7 +241,7 @@ GitHub Actions で全 GET エンドポイントを実際に呼び出し、レス
 - **CDF で任意項目のフィールドを `nullable` に**(`lei-record-optional-fields`)
   `entity.registeredAs` や `registration.validatedAs` など、LEI のデータ形式(CDF)で任意とされている項目は、実際に `null` が返ります。
 - **その他の `null` 許容**(`nullable-attributes`、`jsonapi-meta-and-links`)
-  `jurisdictions` の `name`、ページ情報の `from` / `to`(結果が0件のとき)などです。
+  `jurisdictions` の `name`、登録機関の `website`、変更履歴の `valueNew`、ページ情報の `from` / `to`(結果が0件のとき)などです。
 - **型の指定がない項目に型を追加**(`untyped-fields`)
   原本の例が `null` や空の配列だった項目には、型がありませんでした。実際のレスポンスを調べ、`entity.category`、`entity.otherAddresses`、変更履歴の `valueOld` などに型を付けました。`entity.expiration` のように `null` しか確認できない項目は、推測せず未指定のままにしています。
 - **誤った `format` の削除**(`bogus-formats`)
@@ -266,7 +266,7 @@ GitHub Actions で全 GET エンドポイントを実際に呼び出し、レス
    - `GET /api/v1/fields`
    - `GET /export/v1/lei-records.csv`(エクスポートAPIのパス修正確認)
 3. スクリプトが決定論的であること(同じ入力から常に同じ出力が生成されること)を確認しています。
-4. 毎週 GitHub Actions で全 GET エンドポイントを実際に呼び出し、レスポンスが仕様どおりか、仕様に無いフィールドが増えていないかを自動チェックします(`tests/live/`)。
+4. 毎週 GitHub Actions で全 GET エンドポイントを実際に呼び出し、レスポンスが仕様どおりか、仕様に無いフィールドが増えていないかを自動チェックします(`tests/live/`)。まれな値も見つけられるように、国や地域などの一覧は全ページを、LEI レコードは国・登録状態・種別ごとに200件ずつ調べます。
 
 ## ファイル構成
 
